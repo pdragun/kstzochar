@@ -2,8 +2,9 @@
 # Whether this checkout is free for a session to work in: on the branch given, with no git operation paused and
 # nothing uncommitted. Run by `task checkout:check -- <branch>`, on the host, where git runs. Another branch, a
 # paused operation or uncommitted changes mean another session may be working here. A detached HEAD on the default
-# branch's history passes for the default branch: a merge leaves an idle worktree there. It can't see a run of the
-# merge script before it switches this checkout to the head or after it switched back.
+# branch's history passes for the default branch: a merge leaves an idle worktree there. It sees a run of the merge
+# script or of a `merge` that uses this checkout (both switch it to a pull request's head and run its checks there)
+# by the checkout they write into merge-pr.lock while they hold it.
 # Exit codes: 0 free, 1 another session may be using it, 2 a wrong call or git failed. Through `task` every failure
 # is 201 (`task -x` passes the code on), so read the message.
 usage() {
@@ -13,6 +14,10 @@ usage() {
 }
 broken() {
     echo "git failed, so the checkout couldn't be checked${1:+: $1}." >&2
+    exit 2
+}
+unknown() {
+    echo "$1, so the checkout couldn't be checked." >&2
     exit 2
 }
 busy() {
@@ -63,12 +68,39 @@ if [ -z "$have" ]; then
 elif [ "$have" != "$want" ]; then
     busy "This checkout is on $have, not $want"
 fi
+top=$(git rev-parse --show-toplevel) || broken
+# A merge run that uses this checkout: clean and on the default branch before its switch and after its switch back,
+# but its checks run on the stack (and the worker group's reset it at the end). Only a held lock means a run is on (the file stays after it), and the file
+# names its checkout. A shared lock, taken for a moment, which the gates wait a second for. The path as git gives it,
+# relative to here: --path-format=absolute needs git 2.31, and an older one echoes the option instead of failing.
+# Known gaps, a moment each: a run that has just taken the lock and not yet written its checkout reads as the earlier
+# run's (a needless failure) or as none, and so does the gate's own probe of the lock before its HEAD check
+common=$(git rev-parse --git-common-dir) || broken
+lock=$common/merge-pr.lock
+if [ -e "$lock" ]; then
+    if command -v flock >/dev/null; then
+        flock -n -s -E 75 "$lock" true
+        case $? in
+            0) ;;
+            75)
+                # flock opened the file, so it reads; an empty holder is a run that hasn't written it yet
+                holder=$(cat -- "$lock" 2>/dev/null)
+                if [ "$holder" = "$top" ]; then
+                    echo "A merge run is checking a pull request in this checkout (it holds $lock): wait until it has ended." >&2
+                    exit 1
+                fi
+                ;;
+            *) unknown "flock failed on $lock, so whether a merge run uses this checkout is unknown" ;;
+        esac
+    elif [ "$(cat -- "$lock" 2>/dev/null)" = "$top" ]; then
+        echo "No flock on this machine, so whether a merge run is using this checkout isn't checked (merge-pr.lock names it, from this run or an earlier one)." >&2
+    fi
+fi
 # --porcelain, as --short follows the user's settings (status.branch adds a line to a clean checkout).
 # --no-optional-locks, so the check never makes another session's git command fail on the index lock
 # A linked worktree inside this checkout (such as .claude/worktrees/<name>) is another checkout, not a change in
 # this one, so each is left out by its path, whatever characters it has. --untracked-files=normal names an untracked
 # folder once, not each file in it
-top=$(git rev-parse --show-toplevel) || broken
 worktrees=$(git worktree list --porcelain) || broken
 set -- ':(top)'
 while IFS= read -r line; do

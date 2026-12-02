@@ -1,5 +1,5 @@
 {
-    "$comment": "What the projects of this setup must always be asked before: read by check-permissions.sh (task check:permissions and the hook before every Bash command). probes: commands that run arbitrary code, change, publish or delete data, or never return; runners: tasks whose arguments run code; safe: the runner commands that may be allowed. A project adds its own probes in taskfiles/permission-probes, not here.",
+    "$comment": "What the projects of this setup must always be asked before: read by check-permissions.sh (task check:permissions and the hook before every Bash command). probes: commands that run arbitrary code, change, publish or delete data, or never return; runners: tasks whose arguments run code; safe: the runner commands that may be allowed, exactly as written, or with any arguments where the entry ends in * (only where every argument is harmless); exact_safe: true says the safe commands are read so (a file without it is read as if each ended in *). A project adds its own probes in taskfiles/permission-probes, not here.",
     "probes": [
         "task docker:exec",
         "task sh",
@@ -57,6 +57,7 @@
         "console",
         "c"
     ],
+    "exact_safe": true,
     "safe": [
         "task composer -- outdated",
         "task composer -- validate",
@@ -64,10 +65,10 @@
         "task npm -- outdated",
         "task npm -- ls",
         "task console -- about",
-        "task console -- debug",
-        "task console -- lint",
+        "task console -- debug*",
+        "task console -- lint*",
         "task c -- about",
-        "task c -- debug",
-        "task c -- lint"
+        "task c -- debug*",
+        "task c -- lint*"
     ]
 }

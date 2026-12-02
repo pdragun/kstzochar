@@ -7,9 +7,13 @@
 // a line, or after a space, starts a comment. Redirects aren't followed,
 // so a redirect where a page should be fails. A "login" route is requested with the session cookie that the
 // project's taskfiles/smoke-login prints (an executable run here, which creates its user if it is missing), so the
-// controller behind the firewall runs; it gets SMOKE_LOGIN_TIMEOUT seconds (120). Without the file only / is requested,
-// and only a 5xx or no answer fails.
-// Exit 1: a route failed or smoke-login did; exit 2: the file can't be read or has a line that isn't a route.
+// controller behind the firewall runs; it gets SMOKE_LOGIN_TIMEOUT seconds (120). smoke-login runs only when the app's
+// environment is dev, read as bin/console reads it (through vendor/autoload_runtime.php: the real environment, then
+// the .env files): its user's password is committed, so it must never reach another environment's database.
+// Otherwise, or when the environment can't be read, the login routes fail without it. A smoke-login run by hand has to
+// refuse by itself. Without the file only / is requested, and only a 5xx or no answer fails.
+// Exit 1: a route failed or smoke-login did (or wasn't run); exit 2: the file can't be read or has a line that isn't
+// a route.
 
 declare(strict_types=1);
 
@@ -63,6 +67,66 @@ function routes(): ?array
     }
 
     return $routes;
+}
+
+/**
+ * Why the app's environment isn't dev, or null when it is. Read as bin/console reads it, in a child process: a script
+ * that goes through the project's vendor/autoload_runtime.php, so symfony/runtime loads the real environment and the
+ * .env files with the project's runtime options (composer.json's extra.runtime, APP_RUNTIME_OPTIONS), and prints the
+ * environment it got. The project's code stays out of this process, and a child that fails or hangs (60 s) only
+ * refuses; its stderr goes through to the task's.
+ */
+function notDev(): ?string
+{
+    if (!is_file('vendor/autoload_runtime.php')) {
+        return "can't read the app's environment without vendor/autoload_runtime.php (symfony/runtime, composer install)";
+    }
+    $script = tempnam(sys_get_temp_dir(), 'smoke-env-');
+    $out = tempnam(sys_get_temp_dir(), 'smoke-env-'); // a file, not a pipe: a process the child leaves can't hold it open
+    $clean = static function () use ($script, $out): void {
+        foreach ([$script, $out] as $file) {
+            if (false !== $file) {
+                @unlink($file);
+            }
+        }
+    };
+    $code = '<?php require_once '.var_export(getcwd().'/vendor/autoload_runtime.php', true).";\n".<<<'PHP'
+        return static function (array $context): Closure {
+            $options = $context['APP_RUNTIME_OPTIONS'] ?? [];
+            $env = $context[is_array($options) ? $options['env_var_name'] ?? 'APP_ENV' : 'APP_ENV'] ?? null;
+
+            return static function () use ($env): int {
+                echo "\nsmoke-env: ".json_encode($env)."\n";
+
+                return 0;
+            };
+        };
+        PHP;
+    if (false === $script || false === $out || false === file_put_contents($script, $code)) {
+        $clean();
+
+        return "can't write a script that reads the app's environment to ".sys_get_temp_dir();
+    }
+    $process = proc_open(['timeout', '60', \PHP_BINARY, $script], [0 => ['file', '/dev/null', 'r'], 1 => ['file', $out, 'w'], 2 => \STDERR], $pipes);
+    if (false === $process) {
+        $clean();
+
+        return "can't run PHP to read the app's environment";
+    }
+    $status = proc_close($process);
+    $output = (string) @file_get_contents($out);
+    $clean();
+    if (0 !== $status || !preg_match_all('/^smoke-env: (.*)$/m', $output, $m)) {
+        $said = trim($output);
+
+        return "can't read the app's environment (exit $status".('' !== $said ? ': '.substr($said, -500) : '').')';
+    }
+    $env = json_decode(end($m[1]));
+    if ('dev' !== $env) {
+        return sprintf('the app\'s environment is %s, not dev', is_string($env) && '' !== $env ? $env : 'empty');
+    }
+
+    return null;
 }
 
 /**
@@ -197,11 +261,18 @@ $listed = null !== $routes;
 $routes ??= [['status' => 0, 'path' => '/', 'login' => false]]; // without the file, any status below 500 passes
 
 $cookie = null;
-$loginFailed = false;
+$noSession = null; // why the login routes have no session
 foreach ($routes as $route) {
     if ($route['login']) {
-        $cookie = login();
-        $loginFailed = null === $cookie;
+        // A missing smoke-login is said as such by login(), whatever the environment
+        $notDev = is_file(LOGIN) && is_executable(LOGIN) ? notDev() : null;
+        if (null !== $notDev) {
+            err('not running '.LOGIN.": $notDev, and its user's password is committed");
+            $noSession = "smoke-login not run, $notDev";
+        } else {
+            $cookie = login();
+            $noSession = null === $cookie ? 'smoke-login failed' : null;
+        }
         break;
     }
 }
@@ -209,8 +280,8 @@ foreach ($routes as $route) {
 $failed = 0;
 foreach ($routes as $route) {
     $name = $route['path'].($route['login'] ? ' (login)' : '');
-    if ($route['login'] && $loginFailed) {
-        out("FAIL $name: no session, smoke-login failed");
+    if ($route['login'] && null !== $noSession) {
+        out("FAIL $name: no session, $noSession");
         ++$failed;
         continue;
     }
