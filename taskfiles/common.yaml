@@ -99,8 +99,9 @@ tasks:
         desc: 'Run COMMAND in the php service (default: an interactive shell), e.g. task docker:exec COMMAND="php -v"'
         interactive: true
         cmds:
-            # A TTY only when stdin is a terminal, so prompts work for you and pipes or agents still get -T
-            - docker compose exec $([ -t 0 ] || echo -T) php {{default "bash" .COMMAND}}
+            # A TTY only when stdin is a terminal, so prompts work for you and pipes or agents still get -T; with
+            # stdin /dev/null (an agent), a kill of this side stops the command in the container too (docker-exec.sh)
+            - sh taskfiles/docker-exec.sh php -- {{default "bash" .COMMAND}}
 
     shell:
         desc: Open a shell in the php service
@@ -328,8 +329,13 @@ tasks:
                   if [ -n "$next" ]; then config="-c $arg"; next=; continue; fi
                   case "$arg" in -c|--configuration) next=1;; -c*) config="-c ${arg#-c}";; --configuration=*) config="-c ${arg#*=}";; esac
               done
-              # No terminal on stdin, so no TTY, and PHP's notices on stderr: only the JSON on stdout
+              # No terminal on stdin, so no TTY, and PHP's notices on stderr: only the JSON on stdout.
+              # PHPStan writes that JSON through Symfony's output formatter, which drops the backslash right before
+              # each < and > (a value's \< is \\< in JSON and comes out as \<, which jq refuses). In valid JSON an
+              # even number of backslashes stands before them, so an odd number lost one: sed puts it back. (It also
+              # strips its style tags, such as <info>, from the values, which the path never holds.)
               params=$(task docker:exec COMMAND="php -d display_errors=stderr vendor/bin/phpstan dump-parameters --json $config" < /dev/null) \
+                  && params=$(printf '%s\n' "$params" | sed -E -e ':a' -e 's/(^|[^\\])((\\\\)*)\\([<>])/\1\2\\\\\4/g' -e 'ta') \
                   && xml=$(printf '%s' "$params" | jq -r '.symfony.containerXmlPath // empty') \
                   || { echo "phpstan: can't read its parameters, so the container XML dump is left as it is" >&2; exit 0; }
               if [ -z "$xml" ]; then exit 0; fi
