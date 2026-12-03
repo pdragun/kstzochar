@@ -1,4 +1,7 @@
-no-worktree
+port HTTP_PORT
+port HTTPS_PORT
+port HTTP3_PORT
+port DATABASE_PORT
 route src/Controller/* taskfiles/smoke-routes
 route config/routes* taskfiles/smoke-routes
 test tests/*
