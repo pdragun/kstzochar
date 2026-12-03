@@ -44,7 +44,7 @@ task checkout:check -- <branch>   # before working in a checkout that isn't new:
 
 ## Local environment
 
-- Services: `php` (FrankenPHP in classic, non-worker mode, container `kstzochar-php`, workdir `/app`), `database` (MySQL 8.4, `kstzochar-database`), `node` (Webpack Encore: `npm install`, then `npm run watch` into `public/build/`, `kstzochar-node`; it waits for php, because Encore copies the CKEditor files from `vendor/`).
+- Services: `php` (FrankenPHP in classic, non-worker mode, workdir `/app`), `database` (MySQL 8.4), `node` (Webpack Encore: `npm install`, then `npm run watch` into `public/build/`; it waits for php, because Encore copies the CKEditor files from `vendor/`). Containers have no fixed names (Compose names them after the project and the service), so address them through `task` and the service name, not a container name.
 - URL: `https://localhost:18443/` (accept the self-signed certificate; plain HTTP `18080` on 127.0.0.1). Caddy listens on the published HTTPS port itself (`SERVER_NAME` carries it), so its HTTP->HTTPS redirect keeps the port.
 - DB: `localhost:3311` from the host (127.0.0.1 only), `database:3306` from the containers; database `kstzochar` (+ `kstzochar_test`), user `app`, password `!ChangeMe!`. In Docker, `DATABASE_URL` comes from `compose.yaml` (real env vars win over `.env*` files).
 - Fixtures (`src/DataFixtures`) provide the dev and test data, including the admin and member users the tests log in as (e.g. member `jana.novakova@example.com`).

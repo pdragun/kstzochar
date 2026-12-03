@@ -47,7 +47,6 @@ services:
   # `task build` run one-off containers of it.
   node:
     image: node:24-slim
-    container_name: kstzochar-node
     user: "${USER_UID:-1000}:${USER_GID:-1000}"
     working_dir: /app
     command: sh -c "npm install --no-audit --no-fund && npm run watch"
