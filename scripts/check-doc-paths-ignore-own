@@ -1,0 +1,2 @@
+# A file that may exist on the hosting only, and hides the /robots.txt route; the deploy checklist says to look for it there, not in the repository.
+public/robots.txt
