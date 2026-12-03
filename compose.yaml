@@ -5,7 +5,6 @@ name: kstzochar
 
 services:
   php:
-    container_name: kstzochar-php
     restart: unless-stopped
     environment:
       SERVER_NAME: ${SERVER_NAME:-localhost}, php:80
@@ -35,7 +34,6 @@ services:
 ###> doctrine/doctrine-bundle ###
   database:
     image: mysql:${MYSQL_VERSION:-8.4}
-    container_name: kstzochar-database
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-kstzochar}
