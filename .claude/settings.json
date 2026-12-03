@@ -4,6 +4,7 @@
     "allow": [
       "Bash(task --list)",
       "Bash(task check:permissions)",
+      "Bash(task docs:paths)",
       "Bash(task checkout:check -- *)",
       "Bash(task ps)",
       "Bash(task logs)",

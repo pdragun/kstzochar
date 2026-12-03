@@ -1,0 +1,9 @@
+# Paths the shared docs name that this project may not have, for scripts/check-doc-paths.sh: one per line,
+# as the docs write it, with why on a # line above it. This project's own go in
+# scripts/check-doc-paths-ignore-own.
+# Optional files of the project's own: the routes and login of task smoke, and further probes of task check:permissions
+taskfiles/smoke-routes
+taskfiles/smoke-login
+taskfiles/permission-probes
+# The asset build's output, only in a project that builds assets
+public/build/

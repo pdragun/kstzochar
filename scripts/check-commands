@@ -2,6 +2,9 @@
 # One command per line, in order; the first that fails stops the merge, unless the user passes it
 # with the merge script's --override.
 # This project's own commands go in scripts/check-commands-own.
+# First, as it needs no container and takes a moment: every path the docs name exists. A head from before the
+# script has none to run, so it passes until it is rebased.
+test ! -e scripts/check-doc-paths.sh || sh scripts/check-doc-paths.sh
 task up
 task check
 # The routes of taskfiles/smoke-routes on the head's running stack (only / without that file), last since it needs the

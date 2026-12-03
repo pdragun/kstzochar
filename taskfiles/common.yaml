@@ -293,6 +293,12 @@ tasks:
                   CLI_ARGS: doctrine:migrations:diff {{.CLI_ARGS}}
 
     # Code quality
+    docs:paths:
+        desc: Check that every path AGENTS.md and docs/ name exists (after moving, renaming or deleting a file)
+        silent: true
+        cmds:
+            - sh scripts/check-doc-paths.sh
+
     cs:check:
         desc: Show the php-cs-fixer changes (dry run)
         preconditions: &php-cs-fixer
