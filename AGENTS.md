@@ -89,6 +89,7 @@ Read the matching file in `docs/agents/` before working on that area:
 
 - Plans for larger changes live in `docs/plans/`, one file per plan, with an index in `docs/plans/README.md`. Update the plan and the index in the same pull request as the work (status per item, decisions, follow-ups). Decisions get a file in `docs/decisions/`, review reports go in `docs/reviews/`.
 - A change that needs a manual step on production (a migration, an env var, a cache pool to clear, a check after deploy) adds it to `docs/deploy-checklist.md` in the same pull request.
+- **Production:** shared hosting without Docker (the deploy procedure is in `README.md`, Production; the open manual steps of merged changes in `docs/deploy-checklist.md`).
 
 ## Adding features: Flex, not hand-wiring
 
