@@ -1,0 +1,9 @@
+# This project's merge policy, read from the default branch by the merge script installed on the machine when
+# it merges by policy. observe: it only reports whether it would merge. A pull request that changes a protect
+# path (a glob ending in / is a folder) stays the user's to merge.
+mode observe
+protect migrations/
+protect config/packages/security.yaml
+protect docs/deploy-checklist.md
+protect package.json
+protect package-lock.json
