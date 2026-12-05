@@ -7,6 +7,7 @@ Guidance for coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI, …
 Symfony 8.1 (Doctrine ORM 3, DBAL 4; PHP >= 8.5) website for the Slovak hiking club "KST Žochár Topoľčany" (live: https://kst.zochar.sk). All user-facing content, URLs and route paths are in Slovak (e.g. `/pozvanky`, `/kronika`, `pridat-novu`).
 
 ## Local development
+<!-- Shared section: copied from the private repository of shared local-development files; change it there (see ## Shared files). -->
 
 The local stack is Docker Compose (FrankenPHP + PHP 8.5, a database, project services), driven by [Task](https://taskfile.dev): `Taskfile.yaml` holds this project's tasks and includes `taskfiles/common.yaml`, the general stack tasks. `task --list` shows them all. File ownership, startup, logs, configuration, permissions, and how ` -- ` arguments reach the tasks that a task calls (read it before writing one): `docs/agents/local-development.md`.
 
@@ -92,6 +93,7 @@ Read the matching file in `docs/agents/` before working on that area:
 - **Production:** shared hosting without Docker (the deploy procedure is in `README.md`, Production; the open manual steps of merged changes in `docs/deploy-checklist.md`).
 
 ## Adding features: Flex, not hand-wiring
+<!-- Shared section: copied from the private repository of shared local-development files; change it there (see ## Shared files). -->
 
 Install new capabilities with `composer require <package>` (e.g. `symfony/lock`,
 `symfony/messenger`, `orm-pack`) and let the Flex recipe register the bundle and
@@ -108,6 +110,7 @@ skill is missing, say so and ask the user to install the machine's tools, and
 don't run `recipes:update` without it meanwhile.
 
 ## Conventions
+<!-- Shared section: copied from the private repository of shared local-development files; change it there (see ## Shared files). -->
 
 Follow https://symfony.com/doc/current/best_practices.html to write idiomatic
 Symfony. These are the defaults for new code: where this file's project
@@ -151,6 +154,7 @@ Three specifics worth spelling out, because they are easy to get wrong:
   UPDATE`, Doctrine's `PESSIMISTIC_WRITE`) inside the transaction is right.
 
 ## Discover, don't guess
+<!-- Shared section: copied from the private repository of shared local-development files; change it there (see ## Shared files). -->
 
 Framework APIs change between versions and your training data may be stale. Look
 things up in the project instead of relying on memory:
@@ -165,6 +169,14 @@ things up in the project instead of relying on memory:
 - Docs: https://symfony.com/doc/current/ (switch to the version matching
   `composer.json` if it differs).
 
+## Shared files
+<!-- Shared section: copied from the private repository of shared local-development files; change it there (see ## Shared files). -->
+
+Some files and `AGENTS.md` sections of this project are copies from a private repository of shared local-development files, which several projects use; a sync pull request (a `chore/local-dev-*` branch) brings its changes. The lists in `docs/agents/shared-files/` name them: a file per line, then a line per shared section, which also carries the comment above under its heading.
+
+Don't change them in this project: the next sync overwrites the change, or stops until someone moves it. In Claude Code, `scripts/shared-file-hook.sh` asks the user before an edit of one of them. Change them in the shared repository instead: the private GitHub repository of this project's owner (the owner of `origin`) whose description is "Master copies of shared local-development files" (`gh repo list <owner> --limit 1000 --json name,description --jq '.[] | select(.description == "Master copies of shared local-development files") | .name'`); your machine's own agent instructions may say where its checkout is. Without access to it, tell the user what should change there and why. Notes for this project alone go in a section of its own, not in a shared one. One exception: the Claude Code project settings (.claude/settings.json) keep this project's own allow, ask and deny rules and its enabledPlugins beside the shared settings, so add those here.
+
 ## Shipping changes
+<!-- Shared section: copied from the private repository of shared local-development files; change it there (see ## Shared files). -->
 
 To ship a change (branch, commit, plan update, pull request, merge when asked), follow the ship skill, which is installed on the machine, not kept in this repository: `~/.local/share/agent-skills/ship-pr/SKILL.md`, whichever agent or account you work in; on a machine whose tools were installed before that path existed, `$CLAUDE_CONFIG_DIR/skills/ship-pr/SKILL.md` in the Claude Code configuration folder (`~/.claude/skills/ship-pr/SKILL.md` where that variable is unset). Claude Code runs it as `/ship-pr` (Claude Code's own `/ship` is another command). When both are missing, the machine lacks the workflow's tools: say so and ask the user to install them from the repository that holds this workflow, and don't ship by another procedure meanwhile.

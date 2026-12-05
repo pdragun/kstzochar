@@ -1,0 +1,20 @@
+# What a merge by policy (merge-pr.sh --policy) leaves to the user, read from the default branch: what changes the
+# rules, what can't be undone and what everything trusts. Every shared file (docs/agents/shared-files/) is protected
+# too, without a line here. No `mode` line: the mode is the project's, in scripts/merge-policy-own, as are the paths
+# only this project has.
+# The rules: the agents' instructions and settings, the checks and these policy files, CI
+protect AGENTS.md
+protect CLAUDE.md
+protect .claude/
+protect scripts/
+protect .github/
+# Dependencies
+protect composer.json
+protect composer.lock
+protect symfony.lock
+# Deploy and production config, secrets
+protect Dockerfile
+protect frankenphp/
+protect compose.prod.yaml
+protect .env*
+max-added 400
