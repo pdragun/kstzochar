@@ -62,6 +62,7 @@
       "Bash(gh pr merge:*)",
       "Bash(gh pr -* merge)",
       "Bash(gh pr -* merge *)",
+      "Bash(*merge-pr.sh*--policy*)",
       "Bash(gh api *pulls/*/merge)",
       "Bash(gh api *pulls/*/merge *)",
       "Bash(gh api *mergePullRequest*)",
@@ -108,6 +109,15 @@
           {
             "type": "command",
             "command": "s=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json\"; if command -v jq >/dev/null; then h=$(jq -r 'select(.disableAllHooks != true) | .hooks.PreToolUse[]? | select(.matcher == null or .matcher == \"\" or .matcher == \"*\" or .matcher == \"Bash\") | .hooks[]?.command | strings | capture(\"\\\\x27(?<p>[^\\\\x27]*check-permissions-hook\\\\.sh)\\\\x27\").p' \"$s\" 2>/dev/null | head -n 1); else h=$(grep -o \"'[^']*check-permissions-hook\\.sh'\" \"$s\" 2>/dev/null | head -n 1 | tr -d \"'\"); fi; [ -n \"$h\" ] && [ -f \"$h\" ] && exit 0; echo \"The permission check does not run in this account: $s does not run check-permissions-hook.sh before Bash commands, or its file is gone, so risky allow rules are not caught: install the shared tools again\" >&2; exit 1"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/shared-file-hook.sh\"; [ -f \"$f\" ] || exit 0; sh \"$f\""
           }
         ]
       }
