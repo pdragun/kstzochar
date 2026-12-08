@@ -29,13 +29,13 @@ Everything else the review reports about this change: nits, naming, wording, com
 inputs that can't occur, a missing test for behaviour that works, an unlikely case without a concrete way to reach
 it, a design opinion, a performance remark without a measured or plainly reachable cost. A note is recorded, not
 fixed and not asked about: it goes under `Review notes` in the pull request body, and the ones worth keeping into the
-pull request's follow-up issue.
+pull request's follow-up issues, one for each area of code.
 
 ## Pre-existing
 
 A failure that was there before this pull request: the default branch has it too, and the change neither adds a way
-to reach it nor makes it worse. It never blocks. It is recorded like a note, and a real failure gets the follow-up
-issue.
+to reach it nor makes it worse. It never blocks. It is recorded like a note, and a real failure goes into the
+follow-up issue for its area.
 
 ## How to classify
 

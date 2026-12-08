@@ -1,3 +1,4 @@
+shared-stack
 port HTTP_PORT
 port HTTPS_PORT
 port HTTP3_PORT
