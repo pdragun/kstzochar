@@ -8,6 +8,9 @@ protect CLAUDE.md
 protect .claude/
 protect scripts/
 protect .github/
+# The tasks the checks run
+protect Taskfile.yaml
+protect taskfiles/
 # Dependencies
 protect composer.json
 protect composer.lock
