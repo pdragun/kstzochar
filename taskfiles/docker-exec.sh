@@ -16,13 +16,7 @@ set -eu
 
 # The container's side: runs "$@" in its own group and stops the group when stdin ends first
 watch='if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 501)) || ! command -v setsid >/dev/null; then exec "$@" </dev/null; fi
-setsid "$@" </dev/null &
-cmd=$!
-# Through another descriptor, as bash gives a background command /dev/null for its stdin
-exec 3<&0
-cat <&3 >/dev/null 3<&- &
-watch=$!
-exec 3<&-
+cmd= watch=
 # The command and every process below it, those that left its group too (a Node child spawned detached, such as
 # the web server Playwright starts), read before the stop, as an orphan moves to the container init
 tree() {
@@ -59,14 +53,24 @@ left() {
 stop() {
     local pids
     pids=$(tree)
+    local end=$((${EPOCHREALTIME/[.,]/} + 10000000))
     kill -TERM -- "-$cmd" $pids 2>/dev/null
-    for _ in $(seq 100); do left $pids || return 0; sleep 0.1; done
+    # By the clock, not a count of rounds: a scan of /proc takes a while on a busy machine
+    while ((${EPOCHREALTIME/[.,]/} < end)); do left $pids || return 0; sleep 0.1; done
     kill -KILL -- "-$cmd" $pids 2>/dev/null || :
 }
-ended() { stop; kill "$watch" 2>/dev/null; exit "$1"; }
+ended() { [ -z "$cmd" ] || stop; [ -z "$watch" ] || kill "$watch" 2>/dev/null; exit "$1"; }
+# Before the command starts, so a signal that comes as soon as it runs does not end this shell and leave it running
 trap "ended 143" TERM
 trap "ended 130" INT
 trap "ended 129" HUP
+setsid "$@" </dev/null &
+cmd=$!
+# Through another descriptor, as bash gives a background command /dev/null for its stdin
+exec 3<&0
+cat <&3 >/dev/null 3<&- &
+watch=$!
+exec 3<&-
 wait -n -p done "$cmd" "$watch" && status=0 || status=$?
 [ "$done" = "$watch" ] && { stop; exit 129; }
 kill "$watch" 2>/dev/null
