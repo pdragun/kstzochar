@@ -1,7 +1,7 @@
 # What a merge by policy (merge-pr.sh --policy) leaves to the user, read from the default branch: what changes the
 # rules, what can't be undone and what everything trusts. Every shared file (docs/agents/shared-files/) is protected
 # too, without a line here. No `mode` line: the mode is the project's, in scripts/merge-policy-own, as are the paths
-# only this project has.
+# only this project has. How the lines are read and matched: docs/agents/merge-policy.md.
 # The rules: the agents' instructions and settings, the checks and these policy files, CI
 protect AGENTS.md
 protect CLAUDE.md
@@ -15,6 +15,8 @@ protect taskfiles/
 protect composer.json
 protect composer.lock
 protect symfony.lock
+# Database migrations: a migration can't be undone after the merge
+protect migrations/
 # Deploy and production config, secrets
 protect Dockerfile
 protect frankenphp/

@@ -32,7 +32,7 @@
 # A path the check can't tell is fine (one created later on purpose, a name of something outside the repository) goes
 # in scripts/check-doc-paths-ignore-own, one per line as the doc writes it, with why on a `#` line above it;
 # scripts/check-doc-paths-ignore holds the ones the shared docs name that this project may not have. The optional files
-# named here count as existing, as the docs name them whether a project has them or not.
+# named here, and scripts/merge-policy-own, count as existing, as the docs name them whether a project has them or not.
 #
 # POSIX sh, git and awk, on the host: no container needed. Exit 0 when every path exists, 1 on a miss, 2 on an error.
 set -u
@@ -158,6 +158,8 @@ BEGIN {
     # Its own files, which the docs name for every project, also one that has none of them
     n = split("check-doc-paths-extra check-doc-paths-roots check-doc-paths-ignore check-doc-paths-ignore-own", e, " ")
     for (i = 1; i <= n; i++) skip["scripts/" e[i]] = 1
+    # The project file of the merge policy, which the shared docs name and a project may not have
+    skip["scripts/merge-policy-own"] = 1
     while ((getline f < deleted) > 0) gone[f] = 1
     while ((getline f < roots) > 0) root[f] = 1
     while ((getline f < listed) > 0) if (!(f in gone)) add(f)

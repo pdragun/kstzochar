@@ -28,8 +28,9 @@ change no test can reach, such as a skill's text, the reason in the fix's round)
 Everything else the review reports about this change: nits, naming, wording, comments, style, hardening against
 inputs that can't occur, a missing test for behaviour that works, an unlikely case without a concrete way to reach
 it, a design opinion, a performance remark without a measured or plainly reachable cost. A note is recorded, not
-fixed and not asked about: it goes under `Review notes` in the pull request body, and the ones worth keeping into the
-pull request's follow-up issues, one for each area of code.
+fixed and not asked about: it goes under `Review notes` in the pull request body, and those that describe a failure
+someone would hit in real use into the pull request's follow-up issues, one for each area of code, as ship step 7
+says (none from the notes of a pull request that is itself a review-note follow-up).
 
 ## Pre-existing
 
