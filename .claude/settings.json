@@ -63,6 +63,7 @@
       "Bash(gh pr -* merge)",
       "Bash(gh pr -* merge *)",
       "Bash(*merge-pr.sh*--policy*)",
+      "Bash(*mergegate*--policy*)",
       "Bash(gh api *pulls/*/merge)",
       "Bash(gh api *pulls/*/merge *)",
       "Bash(gh api *mergePullRequest*)",
