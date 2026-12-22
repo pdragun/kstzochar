@@ -1,0 +1,7 @@
+# Commands an issueloop ship session may run without a prompt, beside its own list: this project's checks and tests.
+# issueloop reads this file from the default branch's commit the session's worktree starts at, so a session that
+# changes it widens nothing. While every checkout shares one stack (shared-stack in .issueloop/config), a session is
+# denied task whatever stands here, as the checks would run another checkout's files.
+# One rule per line, without Bash( ); a line starting with # is a comment.
+task check:*
+task test:*

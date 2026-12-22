@@ -28,14 +28,17 @@ change no test can reach, such as a skill's text, the reason in the fix's round)
 Everything else the review reports about this change: nits, naming, wording, comments, style, hardening against
 inputs that can't occur, a missing test for behaviour that works, an unlikely case without a concrete way to reach
 it, a design opinion, a performance remark without a measured or plainly reachable cost. A note is recorded, not
-fixed and not asked about: it goes under `Review notes` in the pull request body, and those that describe a failure
-someone would hit in real use into the pull request's follow-up issues, one for each area of code, as ship step 7
-says (none from the notes of a pull request that is itself a review-note follow-up).
+fixed and not asked about: it goes under `Review notes` in the pull request body. Only a note with a seen failure
+goes into the pull request's follow-up issues, one for each area of code, as ship step 7 says (none from the notes of
+a pull request that is itself a review-note follow-up). A seen failure is one that a run, a merge, a session or a
+user hit, with a link to its log, run, issue or pull request, or one shown with the evidence a blocker needs (above).
+A note that only describes a failure someone could hit opens no follow-up issue: it stays under `Review notes`, where
+a later failure can link it.
 
 ## Pre-existing
 
 A failure that was there before this pull request: the default branch has it too, and the change neither adds a way
-to reach it nor makes it worse. It never blocks. It is recorded like a note, and a real failure goes into the
+to reach it nor makes it worse. It never blocks. It is recorded like a note, and a seen failure (Note) goes into the
 follow-up issue for its area.
 
 ## How to classify

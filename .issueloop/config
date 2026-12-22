@@ -1,0 +1,6 @@
+# What an issueloop run does here beside its defaults, read from the default branch's commit. Every checkout shares one
+# stack, which mounts another checkout than a run's worktree: shared-stack says so in each session's prompt and denies
+# it task and docker. setup joins its note only where a run set the worktree up, which none does here yet.
+# One key per line; a line starting with # is a comment. This project's own reviewer and shadow-reviewer lines, with the
+# comment right above each, may follow: the sync keeps those two keys and no other.
+notes = setup, shared-stack
