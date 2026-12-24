@@ -27,3 +27,8 @@ yarn-error.log
 ### IDE
 /.idea
 /Taskfile.local.yml
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
