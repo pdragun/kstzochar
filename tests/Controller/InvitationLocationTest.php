@@ -28,13 +28,13 @@ class InvitationLocationTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(
-            'Miesto stretnutia: Tesáre, futbalové ihrisko (Tesáre, Nitriansky kraj, Slovensko).',
+            'Miesto stretnutia: Tesáre, futbalové ihrisko (Tesáre, Slovensko).',
             $crawler->filter('#start-location')->text(),
         );
         $card = $crawler->filter('.h-event #start-location .p-location.h-card');
         $this->assertSame('Tesáre, futbalové ihrisko', $card->filter('.p-name')->text());
         $this->assertSame('Tesáre', $card->filter('.p-locality')->text());
-        $this->assertSame('Nitriansky kraj', $card->filter('.p-region')->text());
+        $this->assertSame('Nitriansky kraj', $card->filter('data.p-region')->attr('value'));
         $this->assertSame('Slovensko', $card->filter('.p-country-name')->text());
         $this->assertCount(0, $card->filter('.p-street-address, .p-postal-code, .p-latitude, .p-longitude'));
 
@@ -72,7 +72,7 @@ class InvitationLocationTest extends WebTestCase
         $this->assertSame('Stummerova', $card->filter('.p-street-address')->text());
         $this->assertSame('955 01', $card->filter('.p-postal-code')->text());
         $this->assertSame('Topoľčany', $card->filter('.p-locality')->text());
-        $this->assertSame('Nitriansky kraj', $card->filter('.p-region')->text());
+        $this->assertSame('Nitriansky kraj', $card->filter('data.p-region')->attr('value'));
         $this->assertSame('48.5577', $card->filter('data.p-latitude')->attr('value'));
         $this->assertSame('18.1748', $card->filter('data.p-longitude')->attr('value'));
         $this->assertSame($locationCount, $this->locationCount());
