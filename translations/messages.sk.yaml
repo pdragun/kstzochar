@@ -4,7 +4,7 @@ base:
   header1: Klub slovenských turistov Žochár Topoľčany
   header2: KST Žochár Topoľčany
   subtitle: Turistický klub priateľov prírody, cyklistiky, lyžovania. Každý je vítaný.
-  footer1: © 2003 – 2024 KST Žochár Topoľčany
+  footer1: © 2003 – %year% KST Žochár Topoľčany
   footer2: Informácie o komunitnom turistickom oddiely z mesta Topoľčany.
 login:
   welcome1: Ahoj
