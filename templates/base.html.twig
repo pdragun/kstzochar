@@ -81,7 +81,7 @@
         {% block body %}{% endblock %}
     </div>
     <footer>
-        <p class="no-bottom">{{ 'base.footer1'|trans }}</p>
+        <p class="no-bottom">{{ 'base.footer1'|trans({'%year%': 'now'|date('Y', 'Europe/Bratislava')}) }}</p>
         <p>{{ 'base.footer2'|trans }}</p>
         <p><a href="{{ path('cookies') }}">{{ 'cookies.footer'|trans }}</a>
             {%- if ga_measurement_id %} · <button type="button" class="btn btn-link" data-cookie-settings hidden>{{ 'cookies.settings'|trans }}</button>{% endif %}</p>
