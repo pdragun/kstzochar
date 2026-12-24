@@ -11,3 +11,5 @@ fos_ck_editor:
             # 4.22.1 (pinned in composer.json) is the last open source release and has no
             # security updates, so the editor would show a warning on every page with a form
             versionCheck: false
+            # "Export to PDF" sends the text to a paid online service, which this site doesn't use
+            removePlugins: exportpdf

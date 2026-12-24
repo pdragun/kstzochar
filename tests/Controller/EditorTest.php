@@ -20,7 +20,7 @@ class EditorTest extends WebTestCase
         $this->assertSame('4.22.1', $matches[1] ?? null);
     }
 
-    public function testEditorDoesNotCheckItsVersion(): void
+    public function testEditorConfig(): void
     {
         $client = static::createClient();
         $admin = static::getContainer()->get(UserRepository::class)->findOneByEmail('john.doe@example.com');
@@ -30,6 +30,8 @@ class EditorTest extends WebTestCase
         $client->request('GET', '/pozvanky/2010/pridat-novu/2010-01-09/add');
 
         $this->assertResponseIsSuccessful();
-        $this->assertStringContainsString('"versionCheck":false', (string) $client->getResponse()->getContent());
+        $content = (string) $client->getResponse()->getContent();
+        $this->assertStringContainsString('"versionCheck":false', $content);
+        $this->assertStringContainsString('"removePlugins":"exportpdf"', $content);
     }
 }
