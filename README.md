@@ -53,10 +53,29 @@ Production image: `docker compose -f compose.yaml -f compose.prod.yaml build`.
 
 ## Production
 
-Production runs on shared hosting, without Docker (the Docker setup is only for local development). The manual steps that merged changes still need on production are listed in [docs/deploy-checklist.md](docs/deploy-checklist.md). After uploading a release, apply new migrations:
+Production runs on shared hosting, without Docker (the Docker setup is only for local development). The manual steps that merged changes still need on production are listed in [docs/deploy-checklist.md](docs/deploy-checklist.md).
 
-- With a shell: `APP_ENV=prod php bin/console doctrine:migrations:migrate --no-interaction`.
-- Without one (phpMyAdmin): generate the SQL locally with `bin/console doctrine:migrations:migrate --write-sql=prod.sql` against a copy of the production database, run it, and record each applied migration, e.g. `INSERT INTO doctrine_migration_versions (version, executed_at, execution_time) VALUES ('DoctrineMigrations\\Version20261008190100', NOW(), 0);`.
+To deploy a release:
+
+1. **Check the PHP version** of the site in the hosting's admin, and `php -v` in its shell: both must meet `composer.json` (8.5 or newer). The version is set per subdomain, so the test site can have the right one while production doesn't; then every page fails with "Composer detected issues in your platform".
+2. **Check `.env.local`** on the hosting: `APP_ENV=prod` and `APP_DEBUG=0` (the committed `.env` says `dev`), and the `serverVersion` in `DATABASE_URL` matches `SELECT VERSION()`.
+3. **Rehearse a release with migrations on the test site**, with a fresh copy of the production database: drop all tables of the test site's own database first (a leftover `doctrine_migration_versions` makes Doctrine skip migrations), and import the dump without its `CREATE DATABASE` and `USE` lines, which name the production database.
+4. **Back up** the production database and code. MariaDB can't roll back `ALTER TABLE`.
+5. **Build and upload:** `task install` and `task build`, then upload the code with `vendor/` and `public/build/`. Leave out `var/`, `.env.local`, `.env.local.php`, `node_modules/` and `.git/`: a cache built in the container has `/app/…` paths and fails on the hosting with an `open_basedir` error. There must be no `public/robots.txt`, which would hide the `/robots.txt` route.
+6. **Migrate and clear the caches.** Run the commands one at a time and read the status before migrating. The content cache is stored in the database, so `cache:clear` doesn't empty it:
+
+   ```bash
+   export APP_ENV=prod APP_DEBUG=0
+   rm -rf var/cache/*
+   php bin/console doctrine:migrations:status   # stop here unless it names the production database
+   php bin/console doctrine:migrations:migrate --no-interaction
+   php bin/console cache:clear
+   php bin/console cache:pool:clear content.cache
+   ```
+
+7. **Check the site:** the home page, an invitation and a chronicle with routes, signing in and saving an edit.
+
+Without a shell (phpMyAdmin), generate the SQL locally with `bin/console doctrine:migrations:migrate --write-sql=prod.sql` against a copy of the production database, run it, and record each applied migration, e.g. `INSERT INTO doctrine_migration_versions (version, executed_at, execution_time) VALUES ('DoctrineMigrations\\Version20261008190100', NOW(), 0);`.
 
 Google Analytics only runs where `GA_MEASUREMENT_ID` is set (a GA4 ID like `G-XXXXXXXXXX`). It is empty in `.env`, so dev and test send nothing; on production set it in `.env.local` next to `DATABASE_URL` and `APP_SECRET`, otherwise the site runs without tracking. With an ID set, a cookie banner asks for consent first, and Google Analytics is loaded only after the visitor accepts (`assets/js/cookieConsent.js`); `/cookies` lists the cookies the site uses.
 

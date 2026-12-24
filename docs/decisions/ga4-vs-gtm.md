@@ -1,6 +1,6 @@
 # Decision: Google Analytics through gtag.js or Google Tag Manager (2026-10-08)
 
-Status: **open**, waiting for a decision (still open on 2026-10-25). Nothing is deployed until it is made.
+Status: **decided: option A, gtag.js directly.** Live since the deploy of 2026-12-24: `GA_MEASUREMENT_ID` is set on production to the ID that the Google Tag Manager container used, so the same property continues, and the Tag Manager snippet is gone. Still open: retiring the container ([deploy checklist](../deploy-checklist.md)). The rest of this file is the comparison from before the decision.
 
 ## The problem
 
