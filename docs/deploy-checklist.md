@@ -10,9 +10,11 @@ Nothing open.
 
 ## During the deploy
 
-- [ ] Run `task install` and `task build` before the upload, and replace `vendor/`, `public/build/` and `public/bundles/` completely: they still hold CKEditor 4.25.2, which doesn't load without a paid licence, so the forms show a plain text box with HTML. Afterwards reload an edit form with Ctrl+F5 and check that the editor's toolbar is there.
+Nothing open.
 
 ## After the deploy
+
+- [ ] Check that errors are logged to files (#123): `APP_ENV=prod APP_DEBUG=0 php bin/console no-such-command` must write the error to `var/log/prod-<date>.log`. If it doesn't, `var/log/` is missing or PHP can't write to it.
 
 These are left from the deploy of 2026-12-24:
 

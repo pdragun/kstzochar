@@ -75,6 +75,8 @@ To deploy a release:
 
 7. **Check the site:** the home page, an invitation and a chronicle with routes, signing in and saving an edit.
 
+Errors are logged to `var/log/prod-<date>.log`, together with the messages before them, and deprecations to `var/log/deprecations-<date>.log`. There is a file per day; the newest 14 and 7 are kept.
+
 Without a shell (phpMyAdmin), generate the SQL locally with `bin/console doctrine:migrations:migrate --write-sql=prod.sql` against a copy of the production database, run it, and record each applied migration, e.g. `INSERT INTO doctrine_migration_versions (version, executed_at, execution_time) VALUES ('DoctrineMigrations\\Version20261008190100', NOW(), 0);`.
 
 Google Analytics only runs where `GA_MEASUREMENT_ID` is set (a GA4 ID like `G-XXXXXXXXXX`). It is empty in `.env`, so dev and test send nothing; on production set it in `.env.local` next to `DATABASE_URL` and `APP_SECRET`, otherwise the site runs without tracking. With an ID set, a cookie banner asks for consent first, and Google Analytics is loaded only after the visitor accepts (`assets/js/cookieConsent.js`); `/cookies` lists the cookies the site uses.
