@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Event;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /** @extends ServiceEntityRepository<Event> */
 class EventRepository extends ServiceEntityRepository
@@ -30,7 +31,7 @@ class EventRepository extends ServiceEntityRepository
             ->andWhere('e.publish = :publish')
             ->setParameter('year', $year)
             ->setParameter('publish', 1)
-            ->orderBy('e.startDate', 'ASC')
+            ->orderBy('e.startDate', SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
     }

@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /** @extends ServiceEntityRepository<EventInvitation> */
 class EventInvitationRepository extends ServiceEntityRepository
@@ -43,7 +44,7 @@ class EventInvitationRepository extends ServiceEntityRepository
             ->where('p.startDate >= :startDateUntilMidnight')
             ->andWhere('p.publish = 1')
             ->setParameter('startDateUntilMidnight', $startDateUntilMidnight)
-            ->orderBy('p.startDate', 'ASC')
+            ->orderBy('p.startDate', SortDirection::Ascending)
             ->setMaxResults(20)
             ->getQuery();
         return $qb->getResult();
@@ -60,7 +61,7 @@ class EventInvitationRepository extends ServiceEntityRepository
             ->where('p.startDate >= :since')
             ->andWhere('p.publish = 1')
             ->setParameter('since', $since)
-            ->orderBy('p.startDate', 'ASC')
+            ->orderBy('p.startDate', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }
@@ -73,7 +74,7 @@ class EventInvitationRepository extends ServiceEntityRepository
             ->andWhere('p.publish = :publish')
             ->setParameter('year', $year)
             ->setParameter('publish', 1)
-            ->orderBy('p.startDate', 'ASC')
+            ->orderBy('p.startDate', SortDirection::Ascending)
             ->getQuery()
             ->getArrayResult();
     }

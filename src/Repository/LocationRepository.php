@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Location;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /** @extends ServiceEntityRepository<Location> */
 class LocationRepository extends ServiceEntityRepository
@@ -24,7 +25,7 @@ class LocationRepository extends ServiceEntityRepository
             ->select('l AS location', 'COUNT(i.id) AS invitationCount')
             ->leftJoin('l.eventInvitations', 'i')
             ->groupBy('l.id')
-            ->orderBy('l.name', 'ASC')
+            ->orderBy('l.name', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 

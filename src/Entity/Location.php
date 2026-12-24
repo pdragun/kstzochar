@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use SortDirection;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -63,7 +64,7 @@ class Location
 
     /** @var Collection<int, EventInvitation> */
     #[ORM\OneToMany(targetEntity: EventInvitation::class, mappedBy: 'location')]
-    #[ORM\OrderBy(['startDate' => 'DESC'])]
+    #[ORM\OrderBy(['startDate' => SortDirection::Descending])]
     private Collection $eventInvitations;
 
     public function __construct()

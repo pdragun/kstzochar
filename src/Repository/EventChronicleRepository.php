@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /** @extends ServiceEntityRepository<EventChronicle> */
 class EventChronicleRepository extends ServiceEntityRepository
@@ -26,7 +27,7 @@ class EventChronicleRepository extends ServiceEntityRepository
             ->andWhere('p.publish = :publish')
             ->setParameter('year', $year)
             ->setParameter('publish', 1)
-            ->orderBy('p.startDate', 'DESC')
+            ->orderBy('p.startDate', SortDirection::Descending)
             ->getQuery()
             ->getArrayResult();
     }
@@ -69,7 +70,7 @@ class EventChronicleRepository extends ServiceEntityRepository
             ->where('p.startDate <= :startDateUntilMidnight')
             ->andWhere('p.publish = 1')
             ->setParameter('startDateUntilMidnight', $startDateUntilMidnight)
-            ->orderBy('p.startDate', 'DESC')
+            ->orderBy('p.startDate', SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery();
 

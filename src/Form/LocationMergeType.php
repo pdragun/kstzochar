@@ -13,6 +13,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotNull;
+use SortDirection;
 
 /**
  * Pick the location that replaces the merged one
@@ -39,7 +40,7 @@ class LocationMergeType extends AbstractType
                         ->createQueryBuilder('l')
                         ->where('l != :source')
                         ->setParameter('source', $source)
-                        ->orderBy('l.name', 'ASC'),
+                        ->orderBy('l.name', SortDirection::Ascending),
                 ],
             )
             ->add('save', SubmitType::class, ['label' => 'form.locationMergeType.save', 'attr' => ['class' => 'btn-primary']])

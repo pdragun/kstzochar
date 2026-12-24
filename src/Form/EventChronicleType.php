@@ -21,6 +21,7 @@ use App\Entity\User;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
+use SortDirection;
 
 /** @extends AbstractType<EventChronicle> */
 class EventChronicleType extends AbstractType
@@ -113,7 +114,7 @@ class EventChronicleType extends AbstractType
                     'required' => false,
                     'query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository
                         ->createQueryBuilder('u')
-                        ->orderBy('u.displayName', 'ASC'),
+                        ->orderBy('u.displayName', SortDirection::Ascending),
                 ],
             )
             ->add(

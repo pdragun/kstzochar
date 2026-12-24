@@ -24,6 +24,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
+use SortDirection;
 
 /** @extends AbstractType<EventInvitation> */
 class EventInvitationType extends AbstractType
@@ -90,7 +91,7 @@ class EventInvitationType extends AbstractType
                     'required' => false,
                     'query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository
                         ->createQueryBuilder('l')
-                        ->orderBy('l.name', 'ASC'),
+                        ->orderBy('l.name', SortDirection::Ascending),
                 ],
             )
             ->add(
