@@ -74,7 +74,7 @@ Rules most changes need:
 - CKEditor content is sanitized on save and on render: `|sanitize_html('app.article_sanitizer')`, never `|raw`.
 - CKEditor stays at 4.22.1, the last open source version (`ckeditor:install --tag` in `composer.json`): newer ones don't load without a paid licence. Run `ckeditor:install` only with that tag.
 - A new cookie goes on `/cookies` (`CookiesController`).
-- Tests are functional `WebTestCase`s that assert fixture data; `phpunit.xml.dist` fails the run on deprecations, notices and warnings from `src/`.
+- Tests are functional `WebTestCase`s that assert fixture data; `phpunit.xml.dist` fails the run on notices and warnings from `src/`, and on every deprecation, also a suppressed one and one that a library reports.
 - **Menu and breadcrumbs**: KnpMenuBundle builder registered as `app.menu_builder` in `config/services.yaml`, rendered through `templates/extended_knp_menu.html.twig`.
 - **Translations**: UI strings are being moved into `translations/messages.sk.yaml` (Slovak only). Prefer adding keys there over hard-coding strings in controllers or templates.
 - **Docker**: `Dockerfile` (stages `frankenphp_dev`, `frankenphp_prod`, `assets_builder`), `compose*.yaml`, `frankenphp/` (Caddyfile, php.ini, entrypoint). FrankenPHP runs in classic mode; worker mode has not been tested.
