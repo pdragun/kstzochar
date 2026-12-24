@@ -11,12 +11,6 @@
 .phpstan.cache/
 ###< symfony/framework-bundle ###
 
-###> symfony/phpunit-bridge ###
-.phpunit.result.cache
-/.phpunit.cache/
-/phpunit.xml
-###< symfony/phpunit-bridge ###
-
 # Old PHPUnit copies that the phpunit-bridge downloads; PHPUnit comes from Composer
 /bin/.phpunit/
 
