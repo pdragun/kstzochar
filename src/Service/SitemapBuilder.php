@@ -11,6 +11,7 @@ use App\Entity\EventInvitation;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
 
 /**
@@ -33,6 +34,7 @@ final readonly class SitemapBuilder
 
     public function __construct(
         private EntityManagerInterface $entityManager,
+        #[Target('content.cache')]
         private CacheInterface $contentCache,
     ) {
     }

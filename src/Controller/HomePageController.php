@@ -13,6 +13,7 @@ use App\Repository\EventRepository;
 use DateTimeImmutable;
 use Psr\Cache\InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,6 +27,7 @@ class HomePageController extends AbstractController
         private readonly EventChronicleRepository $eventChronicleRepository,
         private readonly BlogSectionRepository $blogSectionRepository,
         private readonly BlogRepository $blogRepository,
+        #[Target('content.cache')]
         private readonly CacheInterface $contentCache,
     ) {}
 

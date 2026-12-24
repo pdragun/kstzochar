@@ -17,12 +17,14 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /** Saving and deleting invitations and chronicles, shared by their controllers */
 final readonly class EventContentEditor
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        #[Target('content.cache')]
         private CacheItemPoolInterface $contentCache,
         private SlugGenerator $slugGenerator,
         private EventRepository $eventRepository,
