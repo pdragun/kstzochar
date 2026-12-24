@@ -10,7 +10,7 @@ Nothing open.
 
 ## During the deploy
 
-Nothing open.
+- [ ] Run `task install` and `task build` before the upload, and replace `vendor/`, `public/build/` and `public/bundles/` completely: they still hold CKEditor 4.25.2, which doesn't load without a paid licence, so the forms show a plain text box with HTML. Afterwards reload an edit form with Ctrl+F5 and check that the editor's toolbar is there.
 
 ## After the deploy
 

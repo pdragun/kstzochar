@@ -72,6 +72,7 @@ Rules most changes need:
 - `startDate`/`endDate` are the Europe/Bratislava wall-clock time the admin typed, deliberately not UTC: don't convert them on save (00:00 means no time). Only `createdAt`, `publishedAt` and `modifiedAt` are UTC. Conversions live in `App\Service\EventTime`.
 - Write actions get `#[IsGranted('ROLE_ADMIN')]` and a line in `AdminAccessTest`.
 - CKEditor content is sanitized on save and on render: `|sanitize_html('app.article_sanitizer')`, never `|raw`.
+- CKEditor stays at 4.22.1, the last open source version (`ckeditor:install --tag` in `composer.json`): newer ones don't load without a paid licence. Run `ckeditor:install` only with that tag.
 - A new cookie goes on `/cookies` (`CookiesController`).
 - Tests are functional `WebTestCase`s that assert fixture data; `phpunit.xml.dist` fails the run on deprecations, notices and warnings from `src/`.
 - **Menu and breadcrumbs**: KnpMenuBundle builder registered as `app.menu_builder` in `config/services.yaml`, rendered through `templates/extended_knp_menu.html.twig`.
