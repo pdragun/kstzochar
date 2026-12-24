@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /** @extends ServiceEntityRepository<Blog> */
 class BlogRepository extends ServiceEntityRepository
@@ -28,7 +29,7 @@ class BlogRepository extends ServiceEntityRepository
             ->andWhere('b.publish = 1')
             ->andWhere('b.section = :sectionId')
             ->setParameter('sectionId', $sectionId)
-            ->orderBy('b.id', 'DESC')
+            ->orderBy('b.id', SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -50,7 +51,7 @@ class BlogRepository extends ServiceEntityRepository
             ->andWhere('b.section = :sectionId')
             ->setParameter('sectionId', $sectionId)
             ->setParameter('startDateUntilMidnight', $startDateUntilMidnight)
-            ->orderBy('b.startDate', 'ASC')
+            ->orderBy('b.startDate', SortDirection::Ascending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -63,7 +64,7 @@ class BlogRepository extends ServiceEntityRepository
             ->andWhere('b.publish = 1')
             ->andWhere('b.section = :sectionId')
             ->setParameter('sectionId', $sectionId)
-            ->orderBy('b.createdAt', 'DESC')
+            ->orderBy('b.createdAt', SortDirection::Descending)
             ->getQuery()
             ->getArrayResult();
     }
@@ -75,7 +76,7 @@ class BlogRepository extends ServiceEntityRepository
             ->andWhere('b.publish = 1')
             ->andWhere('b.section = :sectionId')
             ->setParameter('sectionId', $sectionId)
-            ->orderBy('b.startDate', 'DESC')
+            ->orderBy('b.startDate', SortDirection::Descending)
             ->getQuery()
             ->getArrayResult();
     }
@@ -120,7 +121,7 @@ class BlogRepository extends ServiceEntityRepository
             ->setParameter('slug', $slug)
             ->setParameter('year', $year)
             ->setParameter('publish', 1)
-            ->orderBy('b.createdAt', 'ASC')
+            ->orderBy('b.createdAt', SortDirection::Ascending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
