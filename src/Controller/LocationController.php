@@ -11,6 +11,7 @@ use App\Repository\LocationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +27,7 @@ class LocationController extends AbstractController
     public function __construct(
         private readonly LocationRepository $locationRepository,
         private readonly EntityManagerInterface $entityManager,
+        #[Target('content.cache')]
         private readonly CacheItemPoolInterface $contentCache,
         private readonly TranslatorInterface $translator,
     ) {

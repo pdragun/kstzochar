@@ -13,6 +13,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 use Psr\Cache\InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface as CacheItemInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -23,6 +24,7 @@ final readonly class Builder
         private FactoryInterface $factory,
         private ManagerRegistry $doctrine,
         private TranslatorInterface $translator,
+        #[Target('content.cache')]
         private CacheInterface $contentCache,
     ) {}
 

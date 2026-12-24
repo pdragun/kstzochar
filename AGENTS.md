@@ -4,7 +4,7 @@ Guidance for coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI, …
 
 ## Project
 
-Symfony 8.1 (Doctrine ORM 3, DBAL 4; PHP >= 8.5) website for the Slovak hiking club "KST Žochár Topoľčany" (live: https://kst.zochar.sk). All user-facing content, URLs and route paths are in Slovak (e.g. `/pozvanky`, `/kronika`, `pridat-novu`).
+Symfony 8.2 (Doctrine ORM 3, DBAL 4; PHP >= 8.5) website for the Slovak hiking club "KST Žochár Topoľčany" (live: https://kst.zochar.sk). All user-facing content, URLs and route paths are in Slovak (e.g. `/pozvanky`, `/kronika`, `pridat-novu`).
 
 ## Local development
 <!-- Shared section: copied from the private repository of shared local-development files; change it there (see ## Shared files). -->

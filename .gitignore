@@ -3,19 +3,16 @@
 /.env.local
 /.env.local.php
 /.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
+/config/secrets/*/*.decrypt.private.php
+!/config/secrets/dev/dev.decrypt.private.php
+!/config/secrets/test/test.decrypt.private.php
 /config/reference.php
+/config/schema.json
 /public/bundles/
 /var/
 /vendor/
 .phpstan.cache/
 ###< symfony/framework-bundle ###
-
-###> symfony/phpunit-bridge ###
-.phpunit.result.cache
-/.phpunit.cache/
-/phpunit.xml
-###< symfony/phpunit-bridge ###
 
 # Old PHPUnit copies that the phpunit-bridge downloads; PHPUnit comes from Composer
 /bin/.phpunit/
@@ -33,3 +30,8 @@ yarn-error.log
 ### IDE
 /.idea
 /Taskfile.local.yml
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

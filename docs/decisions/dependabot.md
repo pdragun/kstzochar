@@ -4,7 +4,7 @@ Status: **decided**. Config: `.github/dependabot.yml` (PR #76).
 
 Dependabot opens version-update pull requests for Composer and npm (weekly) and for GitHub Actions and the Docker images (monthly), grouped to keep their number down. Some upgrades are held back on purpose and done by hand:
 
-- **Symfony 8.2 and later** (`symfony/*` with `versions: [">=8.2"]`). `extra.symfony.require` pins 8.1, but Dependabot runs Composer without plugins, so Flex doesn't apply it; and an upgrade needs the Flex recipe updates (`composer recipes:update`) and a look at the deprecations. Patches within 8.1 still come, and the independently versioned `symfony/*` packages (flex, maker-bundle, monolog-bundle, webpack-encore-bundle, apache-pack) are below 8.2, so they still get minor and major updates. **On each manual Symfony upgrade, move the bound to the next minor** (`>=8.3` after moving to 8.2).
+- **Symfony 8.3 and later** (`symfony/*` with `versions: [">=8.3"]`). `extra.symfony.require` pins 8.2, but Dependabot runs Composer without plugins, so Flex doesn't apply it; and an upgrade needs the Flex recipe updates (`composer recipes:update`) and a look at the deprecations. Patches within 8.2 still come, and the independently versioned `symfony/*` packages (flex, maker-bundle, monolog-bundle, webpack-encore-bundle, apache-pack) are below 8.3, so they still get minor and major updates. **On each manual Symfony upgrade, move the bound to the next minor** (`>=8.4` after moving to 8.3).
 - **Debian and frankenphp majors**: the prod stage's `debian` image gets the frankenphp binary, the PHP extensions and their libraries from the `dunglas/frankenphp` builder, so both must be on the same Debian release and move together.
 - **Node majors** (Dockerfile `node_upstream` and the `node` service in `compose.override.yaml`): move both to the next LTS release together.
 - **0.x npm packages** (`@a2lix/symfony-collection`) come as pull requests of their own, not in the grouped minor/patch one, since a 0.x minor can break.
@@ -17,7 +17,7 @@ The images use short tags (`node:24-slim`, `debian:13-slim`, `dunglas/frankenphp
 
 CI (`task check`) builds the dev image and runs the PHP checks and tests. It doesn't build the `frankenphp_prod` / `assets_builder` stages or the production assets, so before merging a Docker or npm update, build them locally: `task build` and `docker build --target frankenphp_prod .`.
 
-In a grouped Symfony patch pull request, check the `composer.lock` diff: no `symfony/*` component on the framework's line may move to 8.2 (Composer runs without Flex there, and the ignore covers the packages Dependabot updates, not every indirect one it pulls along).
+In a grouped Symfony patch pull request, check the `composer.lock` diff: no `symfony/*` component on the framework's line may move to 8.3 (Composer runs without Flex there, and the ignore covers the packages Dependabot updates, not every indirect one it pulls along).
 
 ## webpack held below 5.112 (2026-11-23, lifted 2026-11-25)
 

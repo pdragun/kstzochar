@@ -12,12 +12,14 @@ use App\Repository\BlogRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /** Saving and deleting blogs, the blog counterpart of EventContentEditor */
 final readonly class BlogEditor
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        #[Target('content.cache')]
         private CacheItemPoolInterface $contentCache,
         private SlugGenerator $slugGenerator,
         private BlogRepository $blogRepository,
