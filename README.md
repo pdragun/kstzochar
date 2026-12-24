@@ -60,4 +60,4 @@ Production runs on shared hosting, without Docker (the Docker setup is only for 
 
 Google Analytics only runs where `GA_MEASUREMENT_ID` is set (a GA4 ID like `G-XXXXXXXXXX`). It is empty in `.env`, so dev and test send nothing; on production set it in `.env.local` next to `DATABASE_URL` and `APP_SECRET`, otherwise the site runs without tracking. With an ID set, a cookie banner asks for consent first, and Google Analytics is loaded only after the visitor accepts (`assets/js/cookieConsent.js`); `/cookies` lists the cookies the site uses.
 
-The baseline migration `Version20000101000000` contains the schema from before migrations were introduced; on a database that already has it (production), it changes nothing and is only recorded.
+The baseline migration `Version20000101000000` contains the schema from before migrations were introduced; on a database that already has the tables (production), it changes nothing and is only recorded. Production's tables were older than that schema, so `Version20261224083500` brings them up to date.

@@ -1,3 +1,5 @@
 location:
   name_exists: Miesto s týmto názvom už existuje.
   coordinates_pair: Zadaj obe súradnice (šírku aj dĺžku), alebo žiadnu.
+chronicle:
+  photo_album_exists: Tento album už má iná kronika.

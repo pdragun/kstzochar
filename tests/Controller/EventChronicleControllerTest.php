@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Entity\EventChronicle;
 use App\Repository\EventRouteRepository;
 use App\Repository\UserRepository;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\String\UnicodeString;
 
 class EventChronicleControllerTest extends WebTestCase
 {
@@ -260,6 +264,45 @@ class EventChronicleControllerTest extends WebTestCase
 
         $client->request('GET', '/kronika/2010/jaskyne-uhradu');
         $this->assertSelectorTextContains('html h1', 'Jaskyne Úhradu'); // chronicle is unchanged
+    }
+
+    /** Two chronicles can't have the same photo album: the form says so instead of failing in the database */
+    public function testEditWithPhotoAlbumOfAnotherChronicle(): void
+    {
+        $client = static::createClient();
+        $userRepository = static::getContainer()->get(UserRepository::class);
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+
+        $testUser = $userRepository->findOneByEmail('john.doe@example.com');
+        $album = 'https://photos.example.com/album-of-another-chronicle';
+        $other = new EventChronicle()
+            ->setTitle('Iná kronika')
+            ->setSlug(new UnicodeString('ina-kronika'))
+            ->setSummary('Iná kronika')
+            ->setContent('<p>Iná kronika</p>')
+            ->setStartDate(new DateTimeImmutable('2010-02-02'))
+            ->setCreatedAt(new DateTimeImmutable('2010-02-03'))
+            ->setCreatedBy($testUser)
+            ->setPublish(false)
+            ->setPhotoAlbumG($album);
+        $entityManager->persist($other);
+        $entityManager->flush();
+        $otherId = $other->getId();
+
+        $client->loginUser($testUser); // login admin
+
+        $crawler = $client->request('GET', '/kronika/2010/jaskyne-uhradu/edit');
+        $form = $crawler->selectButton('Uložiť kroniku')->form();
+        $form['event_chronicle[photoAlbumG]'] = $album;
+        $client->submit($form);
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode()); // form shown again, nothing saved
+        $this->assertSelectorTextSame('#event_chronicle_photoAlbumG_error1', 'Tento album už má iná kronika.');
+
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear(); // forget the rejected values of the form
+        $entityManager->remove($entityManager->find(EventChronicle::class, $otherId));
+        $entityManager->flush();
     }
 
     /** A route without a title and a length is not added, the user left the row empty */
