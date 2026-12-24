@@ -10,11 +10,13 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\String\AbstractUnicodeString;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EventChronicleRepository::class)]
 #[ORM\Table(name: 'event_chronicle')]
+#[UniqueEntity('photoAlbumG', message: 'chronicle.photo_album_exists')]
 class EventChronicle implements EventContent, Article
 {
     #[ORM\Id]
