@@ -5,3 +5,9 @@ twig:
 fos_ck_editor:
     base_path: 'build/ckeditor'
     js_path:   'build/ckeditor/ckeditor.js'
+    default_config: default
+    configs:
+        default:
+            # 4.22.1 (pinned in composer.json) is the last open source release and has no
+            # security updates, so the editor would show a warning on every page with a form
+            versionCheck: false
