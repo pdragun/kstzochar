@@ -9,14 +9,14 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     ignore:
-      # Symfony 8.2+ goes by hand: extra.symfony.require pins 8.1, which Dependabot doesn't
+      # Symfony 8.3+ goes by hand: extra.symfony.require pins 8.2, which Dependabot doesn't
       # apply (it runs Composer without plugins), and an upgrade needs the Flex recipe
-      # updates. Patches within 8.1 still come. Independently versioned symfony/* packages
+      # updates. Patches within 8.2 still come. Independently versioned symfony/* packages
       # (flex 2.x, maker-bundle 1.x, monolog-bundle 4.x, webpack-encore-bundle 2.x,
-      # apache-pack 1.x) are below 8.2, so they still get minor and major updates.
-      # On each manual Symfony upgrade, move this to the next minor (8.3 after 8.2).
+      # apache-pack 1.x) are below 8.3, so they still get minor and major updates.
+      # On each manual Symfony upgrade, move this to the next minor (8.4 after 8.3).
       - dependency-name: "symfony/*"
-        versions: [">=8.2"]
+        versions: [">=8.3"]
     groups:
       symfony:
         patterns: ["symfony/*"]
