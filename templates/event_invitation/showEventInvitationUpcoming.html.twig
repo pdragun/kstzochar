@@ -36,7 +36,7 @@
     <table class="table table-hover table-condensed">
     {% for invitation in upcomingInvitations %}
         <tr>
-            <td>{{ invitation.startDate|date('j. n. Y') }}{% if invitation.endDate|length %} – {{ invitation.endDate|date('j. n.') }}{% endif %}</td>
+            <td>{{ invitation.startDate|date('j. n. Y') }}{% if invitation.endDate and invitation.endDate|date('Ymd') != invitation.startDate|date('Ymd') %} – {{ invitation.endDate|date('j. n.') }}{% endif %}</td>
             <td><a href="{{ path('invitation_show_by_Year_by_Slug', {year: invitation.startDate|date('Y'), slug: invitation.slug}) }}">{{ invitation.title }}</a></td>
         </tr>
     {% endfor %}

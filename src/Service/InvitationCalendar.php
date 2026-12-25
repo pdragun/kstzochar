@@ -85,7 +85,7 @@ class InvitationCalendar
             'LAST-MODIFIED:' . self::utc($stamp),
             ...$this->dates($invitation),
             'SUMMARY:' . self::escape((string) $invitation->getTitle()),
-            'DESCRIPTION:' . self::escape(trim(strip_tags((string) $invitation->getSummary())) . "\n\n" . $url),
+            'DESCRIPTION:' . self::escape($this->description($invitation, $url)),
             'URL:' . $url,
             'STATUS:CONFIRMED',
         ];
@@ -109,6 +109,29 @@ class InvitationCalendar
         $lines[] = 'END:VEVENT';
 
         return $lines;
+    }
+
+    /** The summary, the departure note and the routes, and the address of the invitation */
+    private function description(EventInvitation $invitation, string $url): string
+    {
+        $details = [];
+        $note = $invitation->getDepartureNote();
+        if ($note !== null && $note !== '') {
+            $details[] = $this->translator->trans('form.eventInvitationType.departureNote') . ' ' . $note;
+        }
+        foreach ($invitation->getRoutes() as $route) {
+            $size = $this->translator->trans('route.length') . ' ' . $route->getLength() . ' km';
+            if ($route->getElevation() !== null) {
+                $size .= ', ' . $this->translator->trans('route.elevation') . ' ' . $route->getElevation() . ' m';
+            }
+            $details[] = $this->translator->trans('route.route') . ': ' . $route->getTitle() . ' (' . $size . ')';
+        }
+
+        return implode("\n\n", array_filter([
+            trim(strip_tags((string) $invitation->getSummary())),
+            implode("\n", $details),
+            $url,
+        ], static fn (string $part): bool => $part !== ''));
     }
 
     /**

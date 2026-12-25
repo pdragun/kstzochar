@@ -160,8 +160,16 @@ form:
     title: 'Nadpis:'
     summary: 'Úvod/krátky popis:'
     content: 'Text pozvánky:'
-    startDate: 'Dátum konania (od):'
-    endDate: 'Dátum konania (do):'
+    startDate: 'Začiatok (dátum a čas stretnutia):'
+    startDateHelp: Ak čas ešte nie je známy, nechaj 00:00.
+    endDate: 'Koniec (dátum a čas návratu):'
+    endDateHelp: 'Nepovinné. Pri jednodňovom výlete zadaj ten istý deň a čas návratu.'
+    departureNote: 'Poznámka k odchodu:'
+    departureNoteHelp: 'Napr. „autami“ alebo „8:30 zo Súloviec“. Čas, miesto a trasu píš sem do políčok, do textu ich už netreba.'
+    routes: 'Trasa/y:'
+    routesHelp: Každú trasu zadaj zvlášť aj s dĺžkou v celých kilometroch.
+    addRoute: Pridať trasu
+    removeRoute: Odstrániť
     sportType: 'Typ presunu:'
     location: 'Miesto stretnutia:'
     locationNone: '— bez miesta —'
@@ -258,10 +266,16 @@ templates:
         intro: 'Pozvánky môžete odoberať do svojho kalendára, nové sa v ňom objavia samé:'
         subscribe: Odoberať v kalendári
         google: 'V Google Kalendári zvoľte „Ďalšie kalendáre“ → „Z webovej adresy“ a vložte túto adresu:'
+    flash:
+      missingTime: V pozvánke chýba čas stretnutia. Ak ho poznáš, doplň ho cez „Upraviť túto“.
+      missingRoute: V pozvánke chýba trasa. Ak ju podujatie má, doplň ju cez „Upraviť túto“.
+      missingTimeAndRoute: V pozvánke nie je čas stretnutia ani trasa. Ak ich poznáš, doplň ich cez „Upraviť túto“.
     showEventInvitationByYearBySlug:
       title: Pozvánky
       add: Pridať novú pozvánku
       edit: Upraviť túto
       delete: Zmazať túto
-      location: Miesto stretnutia
+      date: Dátum
+      meeting: Stretnutie
+      return: Predpokladaný návrat
       addToCalendar: Pridať do môjho kalendára

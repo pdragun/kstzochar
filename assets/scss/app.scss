@@ -76,6 +76,46 @@ footer .btn-link {
   vertical-align: baseline;
 }
 
+.event-info {
+  padding: 0.75rem 1rem;
+  background-color: whitesmoke;
+  border-left: 4px solid #ffcc00;
+}
+
+.event-info > div + div {
+  margin-top: 0.4rem;
+}
+
+.event-info dt,
+.event-info dd {
+  display: inline;
+  margin: 0;
+}
+
+.event-info ul {
+  margin: 0;
+}
+
+// A group of form fields, and the repeated items in it: a frame shows where each starts and ends
+.form-group-box,
+.form-group-item {
+  padding: 1rem;
+  border: 1px solid #6c757d;
+  border-radius: 0.375rem;
+}
+
+.form-group-box {
+  background-color: whitesmoke;
+}
+
+.form-group-box > legend {
+  font-weight: bold;
+}
+
+.form-group-item {
+  background-color: white;
+}
+
 .cookie-consent {
   position: fixed;
   right: 0;

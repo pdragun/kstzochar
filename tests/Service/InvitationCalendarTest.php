@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Service;
 
 use App\Entity\EventInvitation;
+use App\Entity\EventRoute;
 use App\Entity\Location;
 use App\Entity\SportType;
 use App\Service\InvitationCalendar;
@@ -44,6 +45,22 @@ class InvitationCalendarTest extends KernelTestCase
 
         $this->assertSame('Túra\; Tribeč\, Žibrica \\\\ späť', $properties['SUMMARY']);
         $this->assertStringStartsWith('Prvý riadok\nDruhý riadok\n\nhttp', $properties['DESCRIPTION']);
+    }
+
+    public function testDescriptionHasTheNoteAndRoutes(): void
+    {
+        $invitation = $this->invitation()
+            ->setDepartureNote('autami, 8:30 zo Súloviec')
+            ->addRoute(new EventRoute()->setTitle('Podhradie – Úhrad')->setLength(10)->setElevation(550))
+            ->addRoute(new EventRoute()->setTitle('Podhradie – Tesáre')->setLength(7));
+
+        $description = self::properties($this->calendar()->single($invitation))['DESCRIPTION'];
+
+        $this->assertStringStartsWith(
+            'Krátky výlet\n\nPoznámka k odchodu: autami\, 8:30 zo Súloviec'
+            . '\nTrasa: Podhradie – Úhrad (dĺžka 10 km\, prevýšenie 550 m)\nTrasa: Podhradie – Tesáre (dĺžka 7 km)\n\nhttp',
+            $description,
+        );
     }
 
     public function testLongLinesAreFoldedWithoutBreakingCharacters(): void

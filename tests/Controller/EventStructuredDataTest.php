@@ -57,7 +57,7 @@ class EventStructuredDataTest extends WebTestCase
         $this->assertSame($event['url'], $hEvent->filter('data.u-url')->attr('value'));
         $this->assertSame('Turisticko-športový deň 10.9. v Tesároch', $hEvent->filter('data.p-summary')->attr('value'));
         $this->assertCount(1, $hEvent->filter('.p-location.h-card'));
-        $this->assertSame('Dátum konania: 10. 9. 2011.', $crawler->filter('#start-date')->text());
+        $this->assertSame('Dátum: sobota 10. 9. 2011', $crawler->filter('#start-date')->text());
     }
 
     public function testWinterEventWithoutLocation(): void
@@ -118,7 +118,7 @@ class EventStructuredDataTest extends WebTestCase
             $event['location'],
         );
 
-        $this->assertSame('Dátum konania: 2. 6. 2012 – 3. 6. 2012.', $crawler->filter('#start-date')->text());
+        $this->assertSame('Dátum: sobota 2. 6. 2012 – nedeľa 3. 6. 2012', $crawler->filter('#start-date')->text());
         $this->assertSame('2012-06-03', $crawler->filter('.h-event time.dt-end')->attr('datetime'));
 
         $entityManager->remove($entityManager->find(EventInvitation::class, $invitation->getId()));

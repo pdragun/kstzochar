@@ -28,7 +28,7 @@ class InvitationLocationTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(
-            'Miesto stretnutia: Tesáre, futbalové ihrisko (Tesáre, Slovensko).',
+            'Tesáre, futbalové ihrisko (Tesáre, Slovensko)',
             $crawler->filter('#start-location')->text(),
         );
         $card = $crawler->filter('.h-event #start-location .p-location.h-card');
@@ -116,7 +116,7 @@ class InvitationLocationTest extends WebTestCase
         $this->assertResponseRedirects(self::SHOW_URL);
         $crawler = $client->followRedirect();
         $this->assertSame(
-            'Miesto stretnutia: Nitrianske Pravno, parkovisko (Nitrianske Pravno, Slovensko).',
+            'Nitrianske Pravno, parkovisko (Nitrianske Pravno, Slovensko)',
             $crawler->filter('#start-location')->text(),
         );
         $this->assertSame($locationCount + 1, $this->locationCount());

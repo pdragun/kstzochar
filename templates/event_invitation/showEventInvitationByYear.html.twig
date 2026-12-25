@@ -34,7 +34,7 @@
         <tr><td colspan="3"><b>{{ monthNames[k] }}</b></td></tr>
         {% for key,event in month %}
         <tr>
-            <td>{{ event.startDate|date('j. n.') }}{% if event.endDate|length %} – {{ event.endDate|date('j. n.') }}{% endif %}</td>
+            <td>{{ event.startDate|date('j. n.') }}{% if event.endDate and event.endDate|date('Ymd') != event.startDate|date('Ymd') %} – {{ event.endDate|date('j. n.') }}{% endif %}</td>
             <td><a href="{{ path('invitation_show_by_Year_by_Slug', {year: yearInUrl, slug: event.slug}) }}">{{ event.title }}</a></td>
         </tr>
         {% endfor %}

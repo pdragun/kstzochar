@@ -55,8 +55,61 @@
     <h1 class="p-name">{{ invitation.title }}</h1>
     <data class="u-url" value="{{ invitation_url(invitation) }}"></data>
     <data class="p-summary" value="{{ invitation.summary }}"></data>
-    <p id="start-date">Dátum konania: <strong><time class="dt-start" datetime="{{ invitation.startDate|event_iso_date }}">{{ invitation.startDate|date('j. n. Y') }}</time></strong>
-        {%- if invitation.endDate %} – <strong><time class="dt-end" datetime="{{ invitation.endDate|event_iso_date }}">{{ invitation.endDate|date('j. n. Y') }}</time></strong>{% endif %}.</p>
+    {# 00:00 means that no time was set #}
+    {% set startsAt = invitation.startDate|date('H:i') != '00:00' %}
+    {% set endsAt = invitation.endDate and invitation.endDate|date('H:i') != '00:00' %}
+    {% set severalDays = invitation.endDate and invitation.endDate|date('Y-m-d') != invitation.startDate|date('Y-m-d') %}
+    {% set location = invitation.location %}
+    <dl id="event-info" class="event-info">
+        <div id="start-date">
+            <dt>{{ 'templates.eventInvitation.showEventInvitationByYearBySlug.date'|trans }}:</dt>
+            <dd><time class="dt-start" datetime="{{ invitation.startDate|event_iso_date }}">{{ invitation.startDate|format_date(pattern='EEEE d. M. y', timezone=false, locale='sk') }}</time>
+                {%- if severalDays %} – <time class="dt-end" datetime="{{ invitation.endDate|event_iso_date }}">{{ invitation.endDate|format_date(pattern='EEEE d. M. y', timezone=false, locale='sk') }}</time>{% endif %}</dd>
+        </div>
+        {% if startsAt or location or invitation.departureNote %}
+        <div id="meeting">
+            <dt>{{ 'templates.eventInvitation.showEventInvitationByYearBySlug.meeting'|trans }}:</dt>
+            <dd>
+                {%- if startsAt %}{{ invitation.startDate|date('G:i') }}{% endif -%}
+                {%- if location %}{{ startsAt ? ', ' }}<span id="start-location"><span class="p-location h-card"><span class="p-name">{{ location.name }}</span>
+                    (
+                    {%- if location.streetAddress %}<span class="p-street-address">{{ location.streetAddress }}</span>, {% endif -%}
+                    {%- if location.postalCode %}<span class="p-postal-code">{{ location.postalCode }}</span> {% endif -%}
+                    <span class="p-locality">{{ location.addressLocality }}</span>, <span class="p-country-name">{{ location.addressCountry|country_name('sk') }}</span>)
+                    {%- if location.addressRegion %}<data class="p-region" value="{{ location.addressRegion }}"></data>{% endif -%}
+                    {%- if location.latitude is not null -%}
+                        <data class="p-latitude" value="{{ location.latitude }}"></data><data class="p-longitude" value="{{ location.longitude }}"></data>
+                    {%- endif -%}
+                </span></span>{% endif -%}
+                {%- if invitation.departureNote %}{{ startsAt or location ? ', ' }}{{ invitation.departureNote }}{% endif -%}
+            </dd>
+        </div>
+        {% endif %}
+        {% if endsAt %}
+        <div id="return">
+            <dt>{{ 'templates.eventInvitation.showEventInvitationByYearBySlug.return'|trans }}:</dt>
+            <dd>
+                {%- if severalDays %}{{ invitation.endDate|date('j. n. Y, G:i') }}
+                {%- else %}<time class="dt-end" datetime="{{ invitation.endDate|event_iso_date }}">{{ invitation.endDate|date('G:i') }}</time>{% endif -%}
+            </dd>
+        </div>
+        {% endif %}
+        {% set routes = invitation.routes|map(route => route.title ~ ' (' ~ 'route.length'|trans ~ ' ' ~ route.length ~ ' km' ~ (route.elevation is not empty ? ', ' ~ 'route.elevation'|trans ~ ' ' ~ route.elevation ~ ' m') ~ ')') %}
+        {% if routes|length > 0 %}
+        <div id="routes">
+            <dt>{{ (routes|length > 1 ? 'route.routes' : 'route.route')|trans }}:</dt>
+            <dd>
+            {%- if routes|length > 1 %}
+                <ul>
+                {% for route in routes %}
+                    <li>{{ route }}</li>
+                {% endfor %}
+                </ul>
+            {% else %}{{ routes|first }}{% endif -%}
+            </dd>
+        </div>
+        {% endif %}
+    </dl>
     <p>
         <a
             class="btn btn-outline-secondary btn-sm"
@@ -64,35 +117,6 @@
             id="add-to-calendar"
         >{{ 'templates.eventInvitation.showEventInvitationByYearBySlug.addToCalendar'|trans }}</a>
     </p>
-    {% if invitation.location %}
-        {% set location = invitation.location %}
-        <p id="start-location">{{ 'templates.eventInvitation.showEventInvitationByYearBySlug.location'|trans }}:
-            <span class="p-location h-card"><strong class="p-name">{{ location.name }}</strong>
-            (
-            {%- if location.streetAddress %}<span class="p-street-address">{{ location.streetAddress }}</span>, {% endif -%}
-            {%- if location.postalCode %}<span class="p-postal-code">{{ location.postalCode }}</span> {% endif -%}
-            <span class="p-locality">{{ location.addressLocality }}</span>, <span class="p-country-name">{{ location.addressCountry|country_name('sk') }}</span>)
-            {%- if location.addressRegion %}<data class="p-region" value="{{ location.addressRegion }}"></data>{% endif -%}
-            {%- if location.latitude is not null -%}
-                <data class="p-latitude" value="{{ location.latitude }}"></data><data class="p-longitude" value="{{ location.longitude }}"></data>
-            {%- endif -%}
-            </span>.
-        </p>
-    {% endif %}
-
-    {% set countRoutes = invitation.routes|length %}
-    {% if countRoutes > 1 %}
-        <div id="routes">
-            <p><b>{{ 'route.routes'|trans }}:</b></p>
-          <ul>
-          {% for route in invitation.routes %}
-              <li>{{route.title}} ({{ 'route.length'|trans }} {{route.length}} km{% if route.elevation is not empty %}, {{ 'route.elevation'|trans }} {{route.elevation}} m{% endif %})</li>
-          {% endfor %}
-          </ul>
-        </div>
-    {% elseif countRoutes == 1 %}
-        <div id="routes"><p><b>{{ 'route.route'|trans }}:</b> {{invitation.routes[0].title}} ({{ 'route.length'|trans }} {{invitation.routes[0].length}} km{% if invitation.routes[0].elevation is not empty %}, {{ 'route.elevation'|trans }} {{invitation.routes[0].elevation}} m{% endif %}).</p></div>
-    {% endif %}
   <div class="e-content">
     {{ invitation.content|sanitize_html('app.article_sanitizer') }}
   </div>
