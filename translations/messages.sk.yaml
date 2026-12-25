@@ -168,6 +168,8 @@ form:
     departureNoteHelp: 'Napr. „autami“ alebo „8:30 zo Súloviec“. Čas, miesto a trasu píš sem do políčok, do textu ich už netreba.'
     routes: 'Trasa/y:'
     routesHelp: Každú trasu zadaj zvlášť aj s dĺžkou v celých kilometroch.
+    addRoute: Pridať trasu
+    removeRoute: Odstrániť
     sportType: 'Typ presunu:'
     location: 'Miesto stretnutia:'
     locationNone: '— bez miesta —'

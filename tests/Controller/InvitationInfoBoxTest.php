@@ -147,6 +147,25 @@ class InvitationInfoBoxTest extends WebTestCase
         }
     }
 
+    /** The collection script reads the button labels from the data attributes and shows English ones without them */
+    public function testRoutesAreAGroupWithSlovakButtons(): void
+    {
+        $this->loginAdmin();
+        $this->createInvitation('2013-12-31 00:00');
+        $this->save(['routes' => [['title' => 'Podhradie – Úhrad', 'length' => '10', 'elevation' => '550']]]);
+
+        $crawler = $this->client->request('GET', self::EDIT_URL);
+        $this->assertResponseIsSuccessful();
+
+        $routes = $crawler->filter('fieldset.form-group-box > #event_invitation_routes');
+        $this->assertCount(1, $routes);
+        $this->assertSame('Pridať trasu', $routes->attr('data-entry-add-label'));
+        $this->assertSame('Odstrániť', $routes->attr('data-entry-remove-label'));
+        $this->assertCount(1, $routes->filter('fieldset.form-group-item'));
+        $this->assertStringContainsString('form-group-item', (string) $routes->attr('data-prototype')); // a route that the button adds
+        $this->assertCount(1, $crawler->filter('fieldset.form-group-box.new-location'));
+    }
+
     public function testMissingTimeAndRouteAreReported(): void
     {
         $this->loginAdmin();
