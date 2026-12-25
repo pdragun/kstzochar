@@ -9,6 +9,7 @@
          failOnWarning="true"
          bootstrap="tests/bootstrap.php"
          cacheDirectory=".phpunit.cache"
+         recordTestRunHistory="false"
 >
     <php>
         <ini name="display_errors" value="1" />
