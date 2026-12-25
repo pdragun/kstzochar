@@ -6,7 +6,7 @@ Last deploy: `v0.1.0` on 2026-12-24, with all migrations up to `Version202612240
 
 ## Before the deploy
 
-Nothing open.
+- [ ] Check that the hosting's PHP has the `intl` extension (#166), in the console (`php -m | grep intl`) and in the site's PHP settings, as the two can differ. The invitation detail pages need it for the Slovak weekday and answer 500 without it.
 
 ## During the deploy
 
