@@ -6,10 +6,8 @@ namespace App\Form;
 
 use App\Entity\EventChronicle;
 use App\Entity\SportType;
-use App\Form\EventListener\RemoveEmptyRoutesSubscriber;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
-use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
@@ -119,15 +117,8 @@ class EventChronicleType extends AbstractType
             )
             ->add(
                 'routes',
-                CollectionType::class,
-                [
-                    'label' => 'form.eventChronicleType.routes',
-                    'entry_type'   => EventRouteType::class,
-                    'entry_options' => ['label' => false],
-                    'allow_add' => true,
-                    'by_reference' => false,
-                    'allow_delete' => true,
-                ],
+                EventRouteCollectionType::class,
+                ['label' => 'form.eventChronicleType.routes'],
             )
             ->add(
                 'save',
@@ -135,8 +126,6 @@ class EventChronicleType extends AbstractType
                 ['label' => 'form.eventChronicleType.save'],
             )
         ;
-
-        $builder->get('routes')->addEventSubscriber(new RemoveEmptyRoutesSubscriber());
     }
 
     public function configureOptions(OptionsResolver $resolver): void

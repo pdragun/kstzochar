@@ -306,6 +306,22 @@ class EventChronicleControllerTest extends WebTestCase
     }
 
     /** A route without a title and a length is not added, the user left the row empty */
+    public function testRoutesAreAGroupWithSlovakButtons(): void
+    {
+        $client = static::createClient();
+        $client->loginUser(static::getContainer()->get(UserRepository::class)->findOneByEmail('john.doe@example.com'));
+
+        $crawler = $client->request('GET', '/kronika/2010/jaskyne-uhradu/edit');
+        $this->assertResponseIsSuccessful();
+
+        $routes = $crawler->filter('fieldset.form-group-box > #event_chronicle_routes');
+        $this->assertCount(1, $routes);
+        $this->assertSame('Pridať trasu', $routes->attr('data-entry-add-label'));
+        $this->assertSame('Odstrániť', $routes->attr('data-entry-remove-label'));
+        $this->assertGreaterThan(0, $routes->filter('fieldset.form-group-item')->count());
+        $this->assertStringContainsString('form-group-item', (string) $routes->attr('data-prototype')); // a route that the button adds
+    }
+
     public function testEditSkipsEmptyRoute(): void
     {
         $client = static::createClient();
