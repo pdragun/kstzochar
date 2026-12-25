@@ -168,8 +168,6 @@ form:
     departureNoteHelp: 'Napr. „autami“ alebo „8:30 zo Súloviec“. Čas, miesto a trasu píš sem do políčok, do textu ich už netreba.'
     routes: 'Trasa/y:'
     routesHelp: Každú trasu zadaj zvlášť aj s dĺžkou v celých kilometroch.
-    addRoute: Pridať trasu
-    removeRoute: Odstrániť
     sportType: 'Typ presunu:'
     location: 'Miesto stretnutia:'
     locationNone: '— bez miesta —'
@@ -197,6 +195,8 @@ form:
     title: 'Trasa:'
     length: 'Dĺžka (v km):'
     elevation: 'Prevýšenie (v m):'
+    add: Pridať trasu
+    remove: Odstrániť
   gpxtype:
     gpxFile: 'Priložiť GPX súbor:'
     mimeTypesMessage: Prosím, nahraj validný GPX (XML) dokument.

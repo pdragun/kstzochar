@@ -7,10 +7,8 @@ namespace App\Form;
 use App\Entity\EventInvitation;
 use App\Entity\Location;
 use App\Entity\SportType;
-use App\Form\EventListener\RemoveEmptyRoutesSubscriber;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
-use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -23,17 +21,14 @@ use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
 use SortDirection;
 
 /** @extends AbstractType<EventInvitation> */
 class EventInvitationType extends AbstractType
 {
-    public function __construct(
-        private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly TranslatorInterface $translator,
-    ) {
+    public function __construct(private readonly UrlGeneratorInterface $urlGenerator)
+    {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -112,22 +107,8 @@ class EventInvitationType extends AbstractType
             )
             ->add(
                 'routes',
-                CollectionType::class,
-                [
-                    'label' => 'form.eventInvitationType.routes',
-                    'help' => 'form.eventInvitationType.routesHelp',
-                    'entry_type'   => EventRouteType::class,
-                    'entry_options' => ['label' => false, 'row_attr' => ['class' => 'mb-3 form-group-item']],
-                    'row_attr' => ['class' => 'mb-3 form-group-box'],
-                    // read by assets/js/a2lixSfCollection.js; the form theme translates no data attributes
-                    'attr' => [
-                        'data-entry-add-label' => $this->translator->trans('form.eventInvitationType.addRoute'),
-                        'data-entry-remove-label' => $this->translator->trans('form.eventInvitationType.removeRoute'),
-                    ],
-                    'allow_add' => true,
-                    'by_reference' => false,
-                    'allow_delete' => true,
-                ],
+                EventRouteCollectionType::class,
+                ['label' => 'form.eventInvitationType.routes', 'help' => 'form.eventInvitationType.routesHelp'],
             )
             ->add(
                 'content',
@@ -163,8 +144,6 @@ class EventInvitationType extends AbstractType
                 ['label' => 'form.eventInvitationType.save'],
             )
         ;
-
-        $builder->get('routes')->addEventSubscriber(new RemoveEmptyRoutesSubscriber());
 
         // A filled "new location" wins over the location picked in the select
         $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event): void {
