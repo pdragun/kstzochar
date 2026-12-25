@@ -48,9 +48,9 @@ class UniqueSlugTest extends WebTestCase
         $this->assertResponseRedirects('/pozvanky/2011/Gulasove-opojenie-v-Tesaroch-2');
 
         $crawler = $client->request('GET', '/pozvanky/2011/Gulasove-opojenie-v-Tesaroch');
-        $this->assertEquals('Dátum konania: 10. 9. 2011.', $crawler->filterXPath('//*[@id="start-date"]')->text());
+        $this->assertEquals('Dátum: sobota 10. 9. 2011', $crawler->filterXPath('//*[@id="start-date"]')->text());
         $crawler = $client->request('GET', '/pozvanky/2011/Gulasove-opojenie-v-Tesaroch-2');
-        $this->assertEquals('Dátum konania: 1. 6. 2011.', $crawler->filterXPath('//*[@id="start-date"]')->text());
+        $this->assertEquals('Dátum: streda 1. 6. 2011', $crawler->filterXPath('//*[@id="start-date"]')->text());
 
         // saving the copy again keeps its slug instead of colliding with itself
         $this->submitForm($client, '/pozvanky/2011/Gulasove-opojenie-v-Tesaroch-2/edit', 'Uložiť pozvánku', []);

@@ -76,6 +76,26 @@ footer .btn-link {
   vertical-align: baseline;
 }
 
+.event-info {
+  padding: 0.75rem 1rem;
+  background-color: whitesmoke;
+  border-left: 4px solid #ffcc00;
+}
+
+.event-info > div + div {
+  margin-top: 0.4rem;
+}
+
+.event-info dt,
+.event-info dd {
+  display: inline;
+  margin: 0;
+}
+
+.event-info ul {
+  margin: 0;
+}
+
 .cookie-consent {
   position: fixed;
   right: 0;

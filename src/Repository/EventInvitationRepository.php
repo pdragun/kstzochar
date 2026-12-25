@@ -58,6 +58,8 @@ class EventInvitationRepository extends ServiceEntityRepository
             ->addSelect('l')
             ->leftJoin('p.sportType', 's')
             ->addSelect('s')
+            ->leftJoin('p.routes', 'r')
+            ->addSelect('r')
             ->where('p.startDate >= :since')
             ->andWhere('p.publish = 1')
             ->setParameter('since', $since)

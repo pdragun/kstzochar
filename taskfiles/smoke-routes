@@ -1,0 +1,8 @@
+# Routes that task smoke requests: <status> <path> [login], see the header of taskfiles/smoke.php.
+# The merge runs it on a database without content, so list only pages that need none.
+200 /
+200 /pozvanky
+200 /pozvanky/aktualne
+200 /pozvanky/kalendar.ics
+# Runs the access check only: without a login it redirects to the sign-in page
+302 /pozvanky/2026/pridat-novu/2026-12-31/add

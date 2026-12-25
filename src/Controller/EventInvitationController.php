@@ -8,6 +8,7 @@ use App\Entity\EventInvitation;
 use App\Entity\User;
 use App\Service\EventContentEditor;
 use App\Service\EventContentSnapshot;
+use App\Service\EventTime;
 use App\Form\EventInvitationType;
 use App\Form\SetDateType;
 use App\Repository\EventInvitationRepository;
@@ -21,10 +22,15 @@ use Symfony\Component\HttpKernel\Attribute\MapDateTime;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** Invitation to event */
 class EventInvitationController extends AbstractController
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     #[Route('/pozvanky', name: 'invitation_show', methods: ['GET'])]
     public function index(): Response
     {
@@ -172,6 +178,7 @@ class EventInvitationController extends AbstractController
                 'success',
                 sprintf('Nová pozvánka: „%s“ bola vytvorená a uložená!', $invitation->getTitle()),
             );
+            $this->addMissingDetailsFlash($invitation);
 
             $invitationYear = $invitation->getStartDate()->format('Y');
 
@@ -226,6 +233,7 @@ class EventInvitationController extends AbstractController
                 'success',
                 sprintf('Zmeny v pozvánke: „%s“ boli uložené!', $invitation->getTitle()),
             );
+            $this->addMissingDetailsFlash($invitation);
 
             return $this->redirectToRoute('invitation_show_by_Year_by_Slug', [
                 'year' => $invitation->getStartDate()->format('Y'),
@@ -312,5 +320,22 @@ class EventInvitationController extends AbstractController
         }
 
         return $this->redirectToRoute('invitation_list_by_Year', ['year' => $year]);
+    }
+
+    /** Remind the author of the details that the info box shows; some events have neither, so it is only a reminder */
+    private function addMissingDetailsFlash(EventInvitation $invitation): void
+    {
+        $startDate = $invitation->getStartDate();
+        $hasTime = $startDate !== null && EventTime::hasTime($startDate);
+        $hasRoute = !$invitation->getRoutes()->isEmpty();
+        $message = match (true) {
+            !$hasTime && !$hasRoute => 'missingTimeAndRoute',
+            !$hasTime => 'missingTime',
+            !$hasRoute => 'missingRoute',
+            default => null,
+        };
+        if ($message !== null) {
+            $this->addFlash('warning', $this->translator->trans('templates.eventInvitation.flash.' . $message));
+        }
     }
 }

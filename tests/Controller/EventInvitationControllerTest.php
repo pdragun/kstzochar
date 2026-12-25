@@ -75,10 +75,10 @@ class EventInvitationControllerTest extends WebTestCase
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
         $this->assertSelectorTextContains('html h1', 'Gulášové opojenie v Tesároch');
-        $this->assertEquals('Dátum konania: 10. 9. 2011.', $crawler->filterXPath('//*[@id="start-date"]')->text());
-        $this->assertEquals('Trasy:', $crawler->filterXPath('//*[@id="routes"]/p')->text());
-        $this->assertEquals('Okolie Tesár, športové hry (dĺžka 5 km, prevýšenie 10 m)', $crawler->filterXPath('//*[@id="routes"]/ul/li[1]')->text());
-        $this->assertEquals('Podhradie – Opálená skala – Džimova spása – Úhrad – Podhradie (dĺžka 15 km, prevýšenie 11 m)', $crawler->filterXPath('//*[@id="routes"]/ul/li[2]')->text());
+        $this->assertEquals('Dátum: sobota 10. 9. 2011', $crawler->filterXPath('//*[@id="start-date"]')->text());
+        $this->assertEquals('Trasy:', $crawler->filter('#routes > dt')->text());
+        $this->assertEquals('Okolie Tesár, športové hry (dĺžka 5 km, prevýšenie 10 m)', $crawler->filterXPath('//*[@id="routes"]/dd/ul/li[1]')->text());
+        $this->assertEquals('Podhradie – Opálená skala – Džimova spása – Úhrad – Podhradie (dĺžka 15 km, prevýšenie 11 m)', $crawler->filterXPath('//*[@id="routes"]/dd/ul/li[2]')->text());
     }
 
     /** Test upcoming invitations */
@@ -237,8 +237,8 @@ class EventInvitationControllerTest extends WebTestCase
 
         // checked if new values has been saved
         $this->assertSelectorTextContains('html h1', 'Gulášové opojenie v Tesároch1');
-        $this->assertEquals('Dátum konania: 11. 9. 2011.', $crawler->filterXPath('//*[@id="start-date"]')->text());
-        $this->assertEquals('Trasa: Okolie Tesár, športové hry1 (dĺžka 20 km, prevýšenie 11 m).', $crawler->filterXPath('//*[@id="routes"]/p')->text());
+        $this->assertEquals('Dátum: nedeľa 11. 9. 2011', $crawler->filterXPath('//*[@id="start-date"]')->text());
+        $this->assertEquals('Trasa: Okolie Tesár, športové hry1 (dĺžka 20 km, prevýšenie 11 m)', $crawler->filter('#routes')->text());
 
 
         $link = $crawler->selectLink('Upraviť túto')->link();
@@ -273,9 +273,9 @@ class EventInvitationControllerTest extends WebTestCase
 
         $crawler = $client->followRedirect();
         $this->assertSelectorTextContains('html h1', 'Gulášové opojenie v Tesároch'); // chronicle has the same values as before test
-        $this->assertEquals('Dátum konania: 10. 9. 2011.', $crawler->filterXPath('//*[@id="start-date"]')->text());
-        $this->assertEquals('Okolie Tesár, športové hry (dĺžka 5 km)', $crawler->filterXPath('//*[@id="routes"]/ul/li[1]')->text());
-        $this->assertEquals('Podhradie – Opálená skala – Džimova spása – Úhrad – Podhradie (dĺžka 15 km)', $crawler->filterXPath('//*[@id="routes"]/ul/li[2]')->text());
+        $this->assertEquals('Dátum: sobota 10. 9. 2011', $crawler->filterXPath('//*[@id="start-date"]')->text());
+        $this->assertEquals('Okolie Tesár, športové hry (dĺžka 5 km)', $crawler->filterXPath('//*[@id="routes"]/dd/ul/li[1]')->text());
+        $this->assertEquals('Podhradie – Opálená skala – Džimova spása – Úhrad – Podhradie (dĺžka 15 km)', $crawler->filterXPath('//*[@id="routes"]/dd/ul/li[2]')->text());
     }
 
     /** Admin deletes an invitation from the confirmation in its detail page */

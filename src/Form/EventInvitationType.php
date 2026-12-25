@@ -47,22 +47,13 @@ class EventInvitationType extends AbstractType
                 TextareaType::class,
                 ['label' => 'form.eventInvitationType.summary', 'empty_data' => ''],
             )
-            ->add(
-                'content',
-                CKEditorType::class,
-                [
-                    'label' => 'form.eventInvitationType.content',
-                    'empty_data' => '',
-                    'sanitize_html' => true,
-                    'sanitizer' => 'app.article_sanitizer',
-                ],
-            )
             // ->add('publishedAt')
             ->add(
                 'startDate',
                 DateTimeType::class,
                 [
                     'label' => 'form.eventInvitationType.startDate',
+                    'help' => 'form.eventInvitationType.startDateHelp',
                     'widget' => 'single_text',
                     'input' => 'datetime_immutable',
                 ],
@@ -72,6 +63,7 @@ class EventInvitationType extends AbstractType
                 DateTimeType::class,
                 [
                     'label' => 'form.eventInvitationType.endDate',
+                    'help' => 'form.eventInvitationType.endDateHelp',
                     'widget' => 'single_text',
                     'input' => 'datetime_immutable',
                     'required' => false,
@@ -106,6 +98,38 @@ class EventInvitationType extends AbstractType
                     'row_attr' => ['class' => 'mb-3 p-3 border rounded new-location'],
                 ],
             )
+            ->add(
+                'departureNote',
+                TextType::class,
+                [
+                    'label' => 'form.eventInvitationType.departureNote',
+                    'help' => 'form.eventInvitationType.departureNoteHelp',
+                    'required' => false,
+                ],
+            )
+            ->add(
+                'routes',
+                CollectionType::class,
+                [
+                    'label' => 'form.eventInvitationType.routes',
+                    'help' => 'form.eventInvitationType.routesHelp',
+                    'entry_type'   => EventRouteType::class,
+                    'entry_options' => ['label' => false],
+                    'allow_add' => true,
+                    'by_reference' => false,
+                    'allow_delete' => true,
+                ],
+            )
+            ->add(
+                'content',
+                CKEditorType::class,
+                [
+                    'label' => 'form.eventInvitationType.content',
+                    'empty_data' => '',
+                    'sanitize_html' => true,
+                    'sanitizer' => 'app.article_sanitizer',
+                ],
+            )
             // ->add('createdAt')
             // ->add('publish')
             // ->add('modifiedAt')
@@ -124,17 +148,6 @@ class EventInvitationType extends AbstractType
                 ],
             )
             // ->add('authorBy')
-            ->add(
-                'routes',
-                CollectionType::class,
-                [
-                    'entry_type'   => EventRouteType::class,
-                    'entry_options' => ['label' => false],
-                    'allow_add' => true,
-                    'by_reference' => false,
-                    'allow_delete' => true,
-                ],
-            )
             ->add(
                 'save',
                 SubmitType::class,

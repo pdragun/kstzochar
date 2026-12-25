@@ -10,11 +10,13 @@ Nothing open.
 
 ## During the deploy
 
-Nothing open.
+- [ ] Run the migration `Version20261225072338` (#166), which adds the nullable column `event_invitation.departure_note`. The invitation pages fail without it.
 
 ## After the deploy
 
 - [ ] Check that errors are logged to files (#123): `APP_ENV=prod APP_DEBUG=0 php bin/console no-such-command` must write the error to `var/log/prod-<date>.log`. If it doesn't, `var/log/` is missing or PHP can't write to it.
+
+- [ ] Enter the time, return and route of the upcoming invitations in their fields and delete those lines from the text (#166).
 
 These are left from the deploy of 2026-12-24:
 

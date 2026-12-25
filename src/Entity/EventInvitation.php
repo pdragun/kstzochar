@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\EventInvitationRepository;
+use App\Service\EventTime;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -12,6 +13,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\String\AbstractUnicodeString;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: EventInvitationRepository::class)]
 #[ORM\Table(name: 'event_invitation')]
@@ -88,6 +90,12 @@ class EventInvitation implements EventContent
     #[ORM\ManyToOne(targetEntity: Location::class, inversedBy: 'eventInvitations', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Location $location = null;
+
+    /** Transport and further departure points, such as "autami, 8:30 zo Súloviec" */
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
+    #[Assert\Type('string')]
+    #[Assert\Length(max: 255)]
+    private ?string $departureNote = null;
 
     public function __construct()
     {
@@ -331,5 +339,31 @@ class EventInvitation implements EventContent
         $this->location = $location;
 
         return $this;
+    }
+
+    public function getDepartureNote(): ?string
+    {
+        return $this->departureNote;
+    }
+
+    public function setDepartureNote(?string $departureNote): self
+    {
+        $this->departureNote = $departureNote;
+
+        return $this;
+    }
+
+    /** An end at 00:00 on the start day is fine, it only means that no time was set */
+    #[Assert\Callback]
+    public function validateEndDate(ExecutionContextInterface $context): void
+    {
+        if ($this->endDate === null || $this->endDate >= $this->startDate) {
+            return;
+        }
+        if (!EventTime::hasTime($this->endDate) && $this->endDate->format('Y-m-d') === $this->startDate->format('Y-m-d')) {
+            return;
+        }
+
+        $context->buildViolation('invitation.end_before_start')->atPath('endDate')->addViolation();
     }
 }
