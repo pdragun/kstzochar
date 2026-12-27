@@ -1,6 +1,10 @@
 # What a strictloop run does here beside its defaults, read from the default branch's commit. Every checkout shares one
 # stack, which mounts another checkout than a run's worktree: shared-stack says so in each session's prompt and denies
 # it task and docker. setup joins its note only where a run set the worktree up, which none does here yet.
-# One key per line; a line starting with # is a comment. This project's own reviewer and shadow-reviewer lines, with the
-# comment right above each, may follow: the sync keeps those two keys and no other.
+# One key per line; a line starting with # is a comment. This project's own reviewer, second-reviewer and
+# shadow-reviewer lines, with the comment right above each, may follow: the sync keeps those three keys and no other.
 notes = setup, shared-stack
+# Every open issue whose author can write here, not only those labelled ready, which is the default
+pick = any
+# The PHP language server; without this key a session has none of the account's plugins
+keep-plugins = php-lsp@claude-plugins-official
