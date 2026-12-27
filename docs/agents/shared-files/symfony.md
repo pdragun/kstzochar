@@ -1,6 +1,6 @@
 # Shared files: symfony
 
-These files and `AGENTS.md` sections are copied into this project from the private repository of shared local-development files (see `## Shared files` in `AGENTS.md`): change them there, not here. A file per line, then a line per shared section. Two exceptions: `.claude/settings.json` also takes this project's own allow, ask and deny rules and its enabledPlugins, and `.issueloop/config` and `.strictloop/config` their own `reviewer` and `shadow-reviewer`, which belong here.
+These files and `AGENTS.md` sections are copied into this project from the private repository of shared local-development files (see `## Shared files` in `AGENTS.md`): change them there, not here. A file per line, then a line per shared section. Two exceptions: `.claude/settings.json` also takes this project's own allow, ask and deny rules and its enabledPlugins, and `.issueloop/config` and `.strictloop/config` their own `reviewer` and `shadow-reviewer` (`.strictloop/config` a `second-reviewer` too), which belong here.
 
 - `.claude/settings.json`
 - `.editorconfig`
