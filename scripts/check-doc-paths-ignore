@@ -7,3 +7,9 @@ taskfiles/smoke-login
 taskfiles/permission-probes
 # The asset build's output, only in a project that builds assets
 public/build/
+# npm's lock file, only in a project that has npm packages
+package-lock.json
+# The agents' worktrees, made on the machine, which a project need not have or git-ignore
+.claude/worktrees/
+# The account's own settings of the project, on the machine, which a project need not git-ignore
+.claude/settings.local.json

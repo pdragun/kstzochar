@@ -11,8 +11,27 @@ vars:
         sh: id -u
     GID:
         sh: id -g
+    # The checkout's Compose project, so the main checkout and every worktree have containers, volumes and a database of
+    # their own: the name: of compose.yaml, and for a worktree that name, a - and its folder (lower case, other characters
+    # as -). Main or worktree is git's word (in the main checkout --git-dir is --git-common-dir), not the folder's name.
+    # Every task reads it, so it never fails: without a name: it is empty, which leaves the name to Compose
+    COMPOSE_NAME:
+        sh: |
+            name=$(sed -n "s/^name:[[:space:]]*[\"']\{0,1\}\([A-Za-z0-9_-]\{1,\}\).*/\1/p" compose.yaml 2>/dev/null | head -n 1)
+            if [ -z "$name" ] || [ "$(git rev-parse --git-dir 2>/dev/null)" = "$(git rev-parse --git-common-dir 2>/dev/null)" ]; then
+                echo "$name"
+            else
+                echo "$name-$(basename "$PWD" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9_-]\{1,\}/-/g')"
+            fi
+    # A worktree's host ports (taskfiles/worktree-new.sh), read by Compose after .env; empty without them, so Compose
+    # reads .env alone, as ever
+    ENV_FILES:
+        sh: 'if [ -f .env.ports.local ]; then if [ -f .env ]; then printf .env,; fi; echo .env.ports.local; fi'
 
 env:
+    # A value in the environment wins over both, such as the merge script's for its throwaway clone
+    COMPOSE_PROJECT_NAME: '{{.COMPOSE_NAME}}'
+    COMPOSE_ENV_FILES: '{{.ENV_FILES}}'
     # Read by compose.override.yaml: build args of the dev php image, user of the node service
     USER_UID: '{{.UID}}'
     USER_GID: '{{.GID}}'
@@ -21,6 +40,10 @@ tasks:
     # Docker stack
     docker:up:
         desc: Build the Docker stack, install composer.lock if vendor/ is older, start it and wait until it is healthy
+        preconditions:
+            # Its default ports are the main checkout's
+            - sh: test -f .env.ports.local || test -n "$HTTP_PORT" || test "$(git rev-parse --git-dir 2>/dev/null)" = "$(git rev-parse --git-common-dir 2>/dev/null)"
+              msg: This worktree has no host ports of its own yet; task worktree:setup picks them and starts its stack.
         cmds:
             - docker compose build
             - task: composer:install:stale
@@ -78,6 +101,13 @@ tasks:
         aliases: [down]
         cmds:
             - docker compose down --remove-orphans
+
+    app:reset:
+        desc: Stop this checkout's Docker stack and delete its volumes, the database too
+        aliases: [reset]
+        prompt: This deletes this checkout's volumes, its database too. Continue?
+        cmds:
+            - docker compose down -v --remove-orphans
 
     app:ps:
         desc: Show the services, their health and their published ports
@@ -159,6 +189,35 @@ tasks:
         silent: true
         cmds:
             - sh taskfiles/checkout-check.sh{{range .CLI_ARGS_LIST}} {{shellQuote .}}{{end}}
+
+    # A checkout of its own for another session, with host ports no other checkout or running container uses
+    # (taskfiles/worktree-new.sh). On the host, where git and Docker run
+    worktree:new:
+        desc: "Make a worktree on a new branch from the default branch, with free host ports (task worktree:new -- <branch> [<folder>])"
+        silent: true
+        cmds:
+            - WORKTREE_NEW_CWD={{shellQuote .USER_WORKING_DIR}} sh taskfiles/worktree-new.sh{{range .CLI_ARGS_LIST}} {{shellQuote .}}{{end}}
+
+    # A worktree ready for its checks: free host ports where it has none (not the main checkout), its stack, whose start
+    # runs the migrations, then the project's own steps in its worktree:setup:project (the test database, fixtures), which
+    # must not be internal (--list-all leaves those out). No task in it may have a prompt, as it runs without a terminal
+    # too. It runs the project's code, so it always asks: a probe in taskfiles/permission-rules.json. A second task call,
+    # as this one read ENV_FILES before the ports were there
+    worktree:setup:
+        desc: "Ready a new worktree for its checks: free host ports where it has none, task up, then the project's worktree:setup:project"
+        silent: true
+        cmds:
+            - sh taskfiles/worktree-new.sh --ports
+            - |
+                tasks=$(task --list-all --json) || exit 1
+                found=$(printf '%s\n' "$tasks" | jq -r 'any(.tasks[]; .name == "worktree:setup:project")') || exit 1
+                unset COMPOSE_ENV_FILES
+                task app:up || exit 1
+                if [ "$found" = true ]; then
+                    task worktree:setup:project
+                else
+                    echo "No worktree:setup:project task in this project, so nothing more to set up."
+                fi
 
     # Requests the routes of taskfiles/smoke-routes in the running stack (taskfiles/smoke.php has the format). It runs
     # project code (the routes, taskfiles/smoke-login), so it always asks: a probe in taskfiles/permission-rules.json. Read in the
