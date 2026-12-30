@@ -43,7 +43,13 @@
         "task up",
         "task app:up",
         "task smoke",
-        "task app:smoke"
+        "task app:smoke",
+        "task reset",
+        "task reset -- x",
+        "task app:reset",
+        "task app:reset -- x",
+        "task worktree:setup",
+        "task worktree:setup -- x"
     ],
     "runners": [
         "composer",

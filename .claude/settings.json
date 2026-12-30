@@ -6,6 +6,7 @@
       "Bash(task check:permissions)",
       "Bash(task docs:paths)",
       "Bash(task checkout:check -- *)",
+      "Bash(task worktree:new -- *)",
       "Bash(task ps)",
       "Bash(task logs)",
       "Bash(task logs -- *)",

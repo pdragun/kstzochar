@@ -5,6 +5,7 @@ These files and `AGENTS.md` sections are copied into this project from the priva
 - `.claude/settings.json`
 - `.editorconfig`
 - `.issueloop/config`
+- `.strictloop/.gitignore`
 - `.strictloop/config`
 - `docs/agents/local-development.md`
 - `docs/agents/shared-files/symfony.md`
@@ -20,6 +21,7 @@ These files and `AGENTS.md` sections are copied into this project from the priva
 - `taskfiles/docker-exec.sh`
 - `taskfiles/permission-rules.json`
 - `taskfiles/smoke.php`
+- `taskfiles/worktree-new.sh`
 - `AGENTS.md` section `## Adding features: Flex, not hand-wiring`
 - `AGENTS.md` section `## Conventions`
 - `AGENTS.md` section `## Discover, don't guess`

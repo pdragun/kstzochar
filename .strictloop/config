@@ -1,10 +1,15 @@
-# What a strictloop run does here beside its defaults, read from the default branch's commit. Every checkout shares one
-# stack, which mounts another checkout than a run's worktree: shared-stack says so in each session's prompt and denies
-# it task and docker. setup joins its note only where a run set the worktree up, which none does here yet.
+# What a strictloop run does here beside its defaults, read from the default branch's commit. Each checkout has a stack
+# of its own, so the run sets a worktree's stack up before its sessions, and resets it before it removes the worktree.
 # One key per line; a line starting with # is a comment. This project's own reviewer, second-reviewer and
 # shadow-reviewer lines, with the comment right above each, may follow: the sync keeps those three keys and no other.
-notes = setup, shared-stack
+setup = task worktree:setup
+teardown = task --yes reset
 # Every open issue whose author can write here, not only those labelled ready, which is the default
 pick = any
-# The PHP language server; without this key a session has none of the account's plugins
+# The PHP language server, in a session outside the sandbox only: the sandbox below shows none of the account's plugins
 keep-plugins = php-lsp@claude-plugins-official
+# The sessions, the setup and teardown and a merge's checks run in the Bubblewrap sandbox: they see this checkout's clone
+# and none of the account's other files. A shadow-reviewer can't stand beside it; a second-reviewer can
+sandbox = bwrap
+# with a Docker daemon of the clone's own, which the stack needs
+sandbox-docker = yes
