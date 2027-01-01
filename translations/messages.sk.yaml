@@ -191,6 +191,16 @@ form:
     target: 'Presunúť pozvánky na miesto:'
     targetNone: '— vyber miesto —'
     save: Zlúčiť a zmazať toto miesto
+  eventPlanType:
+    startDate: Od
+    endDate: Do
+    title: Názov
+    sportTypes: Typ presunu
+    blog: Viacdňové podujatie
+    blogNone: '— bez článku —'
+    remove: Odstrániť
+    save: Uložiť
+    publish: Uložiť a zverejniť
   eventRouteType:
     title: 'Trasa:'
     length: 'Dĺžka (v km):'
@@ -254,6 +264,25 @@ templates:
       deleted: Miesto „%name%“ bolo zmazané!
       inUse: Miesto „%name%“ používajú pozvánky, preto sa nedá zmazať.
       merged: 'Miesto „%source%“ bolo zlúčené s miestom „%target%“ (presunuté pozvánky: %count%).'
+  eventPlan:
+    add: Pridať plán na rok %year%
+    edit: Upraviť plán
+    editDraft: Dokončiť nezverejnený plán na rok %year%
+    form:
+      title: Úprava plánu na rok %year%
+      intro: Každý riadok je jedno podujatie. Dátum „Do“ vyplň len pri viacdňovom podujatí. Poradie nerieš, po uložení sa riadky zoradia podľa dátumu.
+      blogHelp: 'V stĺpci „Viacdňové podujatie“ vyber článok z blogu, na ktorý má názov v pláne odkazovať. Ponúkajú sa články, ktoré ešte nie sú pri inom podujatí.'
+      draft: Tento plán ešte nie je zverejnený, návštevníci ho nevidia. „Uložiť“ ho nechá skrytý, takže sa k nemu môžeš vrátiť.
+      public: Tento plán je zverejnený, zmeny sa po uložení hneď ukážu návštevníkom.
+      errors: Plán nie je uložený. Oprav, prosím, označené riadky.
+      addRow: + Pridať riadok
+      hidden: skryté
+      hasInvitation: má pozvánku
+      hasChronicle: má kroniku
+      removeHelp: Označené riadky sa zmažú pri uložení. Pozvánka, kronika a článok zmazaného podujatia ostanú.
+    flash:
+      saved: Plán na rok %year% bol uložený!
+      draftSaved: Plán na rok %year% bol uložený, ale ešte nie je zverejnený.
   eventInvitation:
     showEventInvitationUpcoming:
       title: Aktuálne pozvánky na turistické podujatia

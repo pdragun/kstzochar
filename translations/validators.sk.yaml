@@ -5,3 +5,7 @@ invitation:
   end_before_start: Koniec nemôže byť pred začiatkom.
 chronicle:
   photo_album_exists: Tento album už má iná kronika.
+plan:
+  other_year: Podujatie musí začínať v roku %year%.
+  end_before_start: Koniec nemôže byť pred začiatkom.
+  blog_used: Tento článok je už pri inom podujatí v pláne.

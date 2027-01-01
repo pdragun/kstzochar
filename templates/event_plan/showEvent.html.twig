@@ -4,13 +4,25 @@
 {% block description %}Pozrite si staršie ročné plány KST Žochár Topoľčany. Vyberte si prosím rok, pre ktorý si chcete pozrieť ročný plán.{% endblock %}
 
 {% block body %}
+{% if is_granted('ROLE_ADMIN') %}
+<hr>
+<p>
+    {% for y in draftYears %}
+    <a class="btn btn-primary btn-sm" href="{{ path('plan_edit', {year: y}) }}" role="button">{{ 'templates.eventPlan.editDraft'|trans({'%year%': y}) }}</a>
+    {% endfor %}
+    <a class="btn btn-primary btn-sm" href="{{ path('plan_edit', {year: nextYear}) }}" role="button">{{ 'templates.eventPlan.add'|trans({'%year%': nextYear}) }}</a>
+</p>
+<hr>
+{% endif %}
 <h1>Ročné plány</h1>
 <p>Nižšie nájdete staré plány na podujatia, ktoré sme buď organizovali alebo sa na nich aj zúčastnili. Vyberte si prosím niektorý z rokov.</p>
+{% if maxYear %}
 <p>Plány z roku:</p>
 <ul>
     {% for y in range(maxYear, 2010) %}
     <li><a  href="{{ path('plan_show_by_Year', {year: y}) }}">{{y}}</a>{% if not loop.last %},{% else %}.{% endif %}</li>
     {% endfor %}
 </ul>
+{% endif %}
 
 {% endblock %}

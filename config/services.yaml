@@ -21,6 +21,7 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+            - '../src/Model/'
     app.menu_builder:
         class: App\Menu\Builder
         arguments: [ "@knp_menu.factory" ]

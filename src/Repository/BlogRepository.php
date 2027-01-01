@@ -81,6 +81,25 @@ class BlogRepository extends ServiceEntityRepository
             ->getArrayResult();
     }
 
+    /**
+     * Articles the plan of the year can link to: published multi-day events that no planned event has yet, and those
+     * already linked from the year. The events are joined, as Doctrine would load each one with its own query.
+     * @return list<Blog> Newest first
+     */
+    public function findForPlan(int $year): array
+    {
+        return $this->createQueryBuilder('b')
+            ->addSelect('e')
+            ->join('b.section', 's')
+            ->leftJoin('b.event', 'e')
+            ->where('(s.slug = :slug AND b.publish = 1 AND e.id IS NULL) OR SUBSTRING(e.startDate, 1, 4) = :year')
+            ->setParameter('slug', 'viacdnove-akcie')
+            ->setParameter('year', $year)
+            ->addOrderBy('b.createdAt', SortDirection::Descending)
+            ->getQuery()
+            ->getResult();
+    }
+
     /** @return array<int, list<array<string, mixed>>> Blogs grouped by year of creation */
     public function getPreparedByYear(int $sectionId): array
     {

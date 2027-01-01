@@ -14,6 +14,8 @@ Last deploy: `v0.1.0` on 2026-12-24, with all migrations up to `Version202612240
 
 ## After the deploy
 
+- [ ] Enter the plan for 2027 on `/plan/2027/upravit` and publish it: the site has none yet.
+
 - [ ] Check that errors are logged to files (#123): `APP_ENV=prod APP_DEBUG=0 php bin/console no-such-command` must write the error to `var/log/prod-<date>.log`. If it doesn't, `var/log/` is missing or PHP can't write to it.
 
 - [ ] Enter the time, return and route of the upcoming invitations in their fields and delete those lines from the text (#166).
