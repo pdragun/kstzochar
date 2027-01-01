@@ -19,8 +19,11 @@ SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 WORKDIR /app
 
 # persistent deps
+# apt asks for one file at a time and tries again: with several requests on one connection, an interrupted download
+# made the next package arrive with the wrong content (Hash Sum mismatch). install-php-extensions uses apt too.
 # hadolint ignore=DL3008
 RUN <<-EOF
+	printf '%s\n' 'Acquire::http::Pipeline-Depth "0";' 'Acquire::Retries "3";' > /etc/apt/apt.conf.d/80-downloads
 	apt-get update
 	apt-get install -y --no-install-recommends \
 		file \
