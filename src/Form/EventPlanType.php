@@ -10,6 +10,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -41,6 +42,15 @@ class EventPlanType extends AbstractType
             ->add('version', HiddenType::class)
             ->add('save', SubmitType::class, ['label' => 'form.eventPlanType.save'])
             ->add('publish', SubmitType::class, ['label' => 'form.eventPlanType.publish'])
+            // after the save buttons, because Enter in a field uses the form's first button
+            ->add('text', TextareaType::class, [
+                'label' => 'form.eventPlanType.text',
+                'help' => 'form.eventPlanType.textHelp',
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['rows' => 8],
+            ])
+            ->add('fill', SubmitType::class, ['label' => 'form.eventPlanType.fill'])
         ;
     }
 

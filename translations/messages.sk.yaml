@@ -201,6 +201,9 @@ form:
     remove: Odstrániť
     save: Uložiť
     publish: Uložiť a zverejniť
+    text: 'Vložiť plán ako text:'
+    textHelp: 'Každé podujatie na vlastnom riadku: dátum, názov, typ presunu. Môžeš sem skopírovať riadky z tabuľky, obsah CSV súboru alebo text, napr. „3.-7.2. Oravice P, L“. Podujatia sa doplnia do tabuľky, uložia sa až tlačidlom „Uložiť“.'
+    fill: Vyplniť tabuľku
   eventRouteType:
     title: 'Trasa:'
     length: 'Dĺžka (v km):'
@@ -283,6 +286,8 @@ templates:
       removeHelp: Označené riadky sa zmažú pri uložení. Pozvánka, kronika a článok zmazaného podujatia ostanú.
     flash:
       saved: Plán na rok %year% bol uložený!
+      filled: 'Počet podujatí doplnených do tabuľky: %count%. Ešte nie sú uložené, skontroluj ich a ulož.'
+      unread: Niektoré riadky sa nedali prečítať ako podujatie (chýba dátum alebo majú neznámy typ presunu). Ostali v poli pod tabuľkou.
       draftSaved: Plán na rok %year% bol uložený, ale ešte nie je zverejnený.
   eventInvitation:
     showEventInvitationUpcoming:

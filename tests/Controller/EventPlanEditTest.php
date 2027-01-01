@@ -233,6 +233,38 @@ class EventPlanEditTest extends WebTestCase
         $this->assertNull($this->reload($event)->getBlog());
     }
 
+    /** The text fills the table and nothing is saved until the rows are */
+    public function testFillFromText(): void
+    {
+        $event = $this->createEvent('2031-02-27', 'Donovaly');
+        $key = 'e' . $event->getId();
+        $text = ",Plán na rok 2031,\n,,\n27.2. ,Donovaly,\"P,L\"\n3.-7.2.,Oravice,\"P,L\"\nA - auto,,";
+        $this->send(['text' => $text] + $this->open(), [
+            $key => $this->row('2031-02-27', 'Donovaly'),
+            'n1' => $this->row('', ''),
+            'n2' => $this->row('2031-09-09', 'Rozpísané'),
+        ], 'fill');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.alert-info', 'doplnených do tabuľky: 1.');
+        $this->assertSelectorTextContains('.alert-warning', 'nedali prečítať');
+        $form = $this->client->getCrawler()->filter('form[name=event_plan]')->form();
+        $this->assertSame(",Plán na rok 2031,\nA - auto,,", str_replace("\r", '', (string) $form->get('event_plan[text]')->getValue()));
+        $this->assertSame(
+            ['Donovaly', 'Rozpísané', 'Oravice'],
+            $this->client->getCrawler()->filter('#event-plan-edit input[type=text]')->extract(['value']),
+        );
+        $this->assertCount(1, $this->entityManager()->getRepository(Event::class)->findAllByYear(2031));
+
+        $this->client->submit($this->client->getCrawler()->selectButton('event_plan[save]')->form());
+        $this->assertResponseRedirects();
+        $this->entityManager()->clear();
+        $events = $this->entityManager()->getRepository(Event::class)->findAllByYear(2031);
+        $this->assertSame(['Oravice', 'Donovaly', 'Rozpísané'], array_map(static fn (Event $event): string => $event->getTitle(), $events));
+        $this->assertSame('2031-02-07', $events[0]->getEndDate()?->format('Y-m-d'));
+        $this->assertCount(2, $events[0]->getSportType());
+    }
+
     /** PHP drops the fields over max_input_vars; the token is the last one, so such a request is refused */
     public function testTokenComesAfterTheRows(): void
     {

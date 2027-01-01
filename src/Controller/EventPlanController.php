@@ -6,10 +6,13 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\EventPlanType;
+use App\Model\EventPlan;
 use App\Repository\EventRepository;
 use App\Service\EventPlanEditor;
+use App\Service\EventPlanTextParser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\ClickableInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -84,6 +87,7 @@ class EventPlanController extends AbstractController
         int $year,
         Request $request,
         EventPlanEditor $editor,
+        EventPlanTextParser $textParser,
         EventRepository $eventRepository,
         TranslatorInterface $translator,
         #[CurrentUser] User $user,
@@ -92,9 +96,24 @@ class EventPlanController extends AbstractController
         $form = $this->createForm(EventPlanType::class, $plan, ['year' => $year]);
         $form->handleRequest($request);
 
+        // Rows from the pasted text only go into the table, for the admin to check and save. An error of the form itself
+        // (an outdated page, a request without a token) is shown instead.
+        if ($form->isSubmitted() && self::isClicked($form, 'fill') && count($form->getErrors()) === 0) {
+            $parsed = $textParser->parse((string) $form->get('text')->getData(), $year);
+            $added = $plan->addRows($parsed['rows']);
+            $this->addFlash($added > 0 ? 'info' : 'warning', $translator->trans('templates.eventPlan.flash.filled', ['%count%' => $added]));
+            if ($parsed['rest'] !== '') {
+                $this->addFlash('warning', $translator->trans('templates.eventPlan.flash.unread'));
+            }
+
+            $form = $this->createForm(EventPlanType::class, $plan, ['year' => $year]);
+            $form->get('text')->setData($parsed['rest']);
+
+            return $this->render('event_plan/edit.html.twig', ['form' => $form, 'plan' => $plan]);
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
-            $publish = $form->get('publish');
-            $editor->save($plan, $user, $publish instanceof ClickableInterface && $publish->isClicked());
+            $editor->save($plan, $user, self::isClicked($form, 'publish'));
 
             $public = $eventRepository->findByYear($year) !== [];
             $this->addFlash('success', $translator->trans(
@@ -106,5 +125,13 @@ class EventPlanController extends AbstractController
         }
 
         return $this->render('event_plan/edit.html.twig', ['form' => $form, 'plan' => $plan]);
+    }
+
+    /** @param FormInterface<EventPlan> $form */
+    private static function isClicked(FormInterface $form, string $button): bool
+    {
+        $field = $form->get($button);
+
+        return $field instanceof ClickableInterface && $field->isClicked();
     }
 }
