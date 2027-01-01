@@ -27,8 +27,9 @@ A text box below the table takes one event per line and "Vyplniť tabuľku" turn
 Decisions:
 
 - Parsed on the server, so it has tests and works without JavaScript. Nothing is saved by it.
-- A line without a readable date or title, or with an unknown transport type, stays in the box, so nothing is lost unseen.
-- An event the table already has on that day with the same title isn't added again.
+- A line without a readable date or title, or with an unknown transport type in its list, stays in the box, so nothing is lost unseen. In plain text a single unknown word at the end (`Festival v BNB`) is part of the title.
+- An event the table already has on that day with the same title isn't added again; when its end or transport types differ, its line stays in the box.
+- Text still in the box when the plan is saved is shown again with a warning.
 - The multi-day article isn't guessed; the admin picks it.
 
 ## Left out

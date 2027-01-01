@@ -26,6 +26,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class EventPlanController extends AbstractController
 {
+    /** Session key of the text left in the editor's box when the plan was saved */
+    private const string TEXT_LEFT = 'event_plan_text';
+
     /**
      * Show list of years
      * @return Response Show list of years
@@ -96,18 +99,21 @@ class EventPlanController extends AbstractController
         $form = $this->createForm(EventPlanType::class, $plan, ['year' => $year]);
         $form->handleRequest($request);
 
-        // Rows from the pasted text only go into the table, for the admin to check and save. An error of the form itself
-        // (an outdated page, a request without a token) is shown instead.
-        if ($form->isSubmitted() && self::isClicked($form, 'fill') && count($form->getErrors()) === 0) {
-            $parsed = $textParser->parse((string) $form->get('text')->getData(), $year);
-            $added = $plan->addRows($parsed['rows']);
-            $this->addFlash($added > 0 ? 'info' : 'warning', $translator->trans('templates.eventPlan.flash.filled', ['%count%' => $added]));
-            if ($parsed['rest'] !== '') {
-                $this->addFlash('warning', $translator->trans('templates.eventPlan.flash.unread'));
+        // Rows from the pasted text only go into the table, for the admin to check and save
+        if ($form->isSubmitted() && self::isClicked($form, 'fill') && self::canRebuild($form)) {
+            $result = $textParser->fill($plan, (string) $form->get('text')->getData());
+            $this->addFlash(
+                $result['added'] > 0 ? 'info' : 'warning',
+                $translator->trans('templates.eventPlan.flash.filled', ['%count%' => $result['added']]),
+            );
+            foreach (['unread', 'different'] as $reason) {
+                if ($result[$reason]) {
+                    $this->addFlash('warning', $translator->trans('templates.eventPlan.flash.' . $reason));
+                }
             }
 
             $form = $this->createForm(EventPlanType::class, $plan, ['year' => $year]);
-            $form->get('text')->setData($parsed['rest']);
+            $form->get('text')->setData($result['rest']);
 
             return $this->render('event_plan/edit.html.twig', ['form' => $form, 'plan' => $plan]);
         }
@@ -121,10 +127,40 @@ class EventPlanController extends AbstractController
                 ['%year%' => $year],
             ));
 
+            // text left in the box isn't in the plan, so show it again instead of dropping it
+            $text = trim((string) $form->get('text')->getData());
+            if ($text !== '') {
+                $request->getSession()->set(self::TEXT_LEFT, $text);
+                $this->addFlash('warning', $translator->trans('templates.eventPlan.flash.textLeft'));
+
+                return $this->redirectToRoute('plan_edit', ['year' => $year]);
+            }
+
             return $this->redirectToRoute($public ? 'plan_show_by_Year' : 'plan_edit', ['year' => $year]);
         }
 
+        if (!$form->isSubmitted()) {
+            $form->get('text')->setData($request->getSession()->remove(self::TEXT_LEFT));
+        }
+
         return $this->render('event_plan/edit.html.twig', ['form' => $form, 'plan' => $plan]);
+    }
+
+    /**
+     * Whether a new form can be built from the submitted plan: an error of the form itself (an outdated page, a request
+     * without a token) and a value that the plan couldn't take (an article taken meanwhile) would be lost in it
+     * @param FormInterface<EventPlan> $form
+     */
+    private static function canRebuild(FormInterface $form): bool
+    {
+        foreach ($form->getErrors(true) as $error) {
+            $origin = $error->getOrigin();
+            if ($origin === null || $origin->isRoot() || !$origin->isSynchronized()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** @param FormInterface<EventPlan> $form */

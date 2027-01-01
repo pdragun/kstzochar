@@ -39,29 +39,27 @@ final class EventPlan
         $this->version = $this->currentVersion;
     }
 
-    /**
-     * Add rows read from pasted text, and drop the added rows that were left empty
-     * @param list<EventPlanRow> $rows
-     * @return int How many were added; an event the plan already has on that day isn't
-     */
-    public function addRows(array $rows): int
+    /** Drop the added rows that were left empty or marked for removal */
+    public function dropEmptyRows(): void
     {
         $this->rows = array_filter($this->rows, static fn (EventPlanRow $row): bool => $row->event !== null || !$row->isSkipped());
-        $added = 0;
-        foreach ($rows as $row) {
-            if (array_any($this->rows, static fn (EventPlanRow $other): bool => $other->title === $row->title
-                && $other->startDate?->format('Y-m-d') === $row->startDate?->format('Y-m-d'))) {
-                continue;
-            }
-            $key = count($this->rows);
-            while (isset($this->rows['t' . $key])) {
-                $key++;
-            }
-            $this->rows['t' . $key] = $row;
-            $added++;
-        }
+    }
 
-        return $added;
+    public function addRow(EventPlanRow $row): void
+    {
+        $key = count($this->rows);
+        while (isset($this->rows['t' . $key])) {
+            $key++;
+        }
+        $this->rows['t' . $key] = $row;
+    }
+
+    /** The row with the same title on the same day; one marked for removal is going away, so it doesn't count */
+    public function findSameEvent(EventPlanRow $row): ?EventPlanRow
+    {
+        return array_find($this->rows, static fn (EventPlanRow $other): bool => !$other->remove
+            && $other->title === $row->title
+            && $other->startDate?->format('Y-m-d') === $row->startDate?->format('Y-m-d'));
     }
 
     /**

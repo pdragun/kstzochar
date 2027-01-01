@@ -287,7 +287,9 @@ templates:
     flash:
       saved: Plán na rok %year% bol uložený!
       filled: 'Počet podujatí doplnených do tabuľky: %count%. Ešte nie sú uložené, skontroluj ich a ulož.'
-      unread: Niektoré riadky sa nedali prečítať ako podujatie (chýba dátum alebo majú neznámy typ presunu). Ostali v poli pod tabuľkou.
+      unread: Niektoré riadky sa nedali jednoznačne prečítať ako podujatie (chýba dátum alebo názov, alebo majú neznámy typ presunu). Ostali v poli pod tabuľkou.
+      different: Niektoré podujatia už v tabuľke sú, ale s iným koncom alebo typom presunu. Ich riadky ostali v poli pod tabuľkou, v tabuľke ich uprav ručne.
+      textLeft: V poli pod tabuľkou ostal text, ktorý v pláne nie je. Ak v ňom sú podujatia, klikni na „Vyplniť tabuľku“ a ulož znova.
       draftSaved: Plán na rok %year% bol uložený, ale ešte nie je zverejnený.
   eventInvitation:
     showEventInvitationUpcoming:
