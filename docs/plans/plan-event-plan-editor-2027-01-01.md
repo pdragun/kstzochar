@@ -2,11 +2,11 @@
 
 Goal: admins create and edit the plan of a whole year on the site. Until now `/plan/{year}` only displayed it, and events were added with SQL.
 
-**Status: step 1 in progress** (branch `feat/plan-editor`), step 2 open.
+**Status: step 1 in progress** (PR #174), step 2 open.
 
 ## Step 1: a table for the whole year
 
-In progress: built with tests, not merged yet.
+In progress in PR #174: built with tests, not merged yet.
 
 - `/plan/{year}/upravit`, one row per event: from, to, title, transport types, the multi-day article, remove. Linked from `/plan` and `/plan/{year}` for admins.
 - "Uložiť" keeps a new year hidden, "Uložiť a zverejniť" shows it to visitors.
