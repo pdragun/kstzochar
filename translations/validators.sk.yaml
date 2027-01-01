@@ -8,4 +8,5 @@ chronicle:
 plan:
   other_year: Podujatie musí začínať v roku %year%.
   end_before_start: Koniec nemôže byť pred začiatkom.
+  changed: Plán sa medzitým zmenil (uložil ho niekto iný alebo ty v inej karte), preto sa nič neuložilo. Otvor úpravu plánu znova a zmeny zopakuj.
   blog_used: Tento článok je už pri inom podujatí v pláne.

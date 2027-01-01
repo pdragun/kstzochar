@@ -185,6 +185,54 @@ class EventPlanEditTest extends WebTestCase
         $this->assertSame([], $this->entityManager()->getRepository(Event::class)->findAllByYear(2031));
     }
 
+    public function testOutdatedPageDoesNotAddRowsTwice(): void
+    {
+        $page = $this->open();
+        $rows = ['n1' => $this->row('2031-03-01', 'Raz')];
+        $this->send($page, $rows);
+        $this->assertResponseRedirects();
+
+        $this->send($page, $rows);
+        $this->assertRefusedAsOutdated();
+        $this->assertCount(1, $this->entityManager()->getRepository(Event::class)->findAllByYear(2031));
+    }
+
+    public function testOutdatedPageDoesNotBringBackDeletedEvent(): void
+    {
+        $key = 'e' . $this->createEvent('2031-03-01', 'Zmazaná')->getId();
+        $page = $this->open();
+        $this->submit([$key => $this->row('2031-03-01', 'Zmazaná', ['remove' => '1'])]);
+
+        $this->send($page, [$key => $this->row('2031-03-01', 'Zmazaná')]);
+        $this->assertRefusedAsOutdated();
+        $this->assertSame([], $this->entityManager()->getRepository(Event::class)->findAllByYear(2031));
+    }
+
+    public function testOutdatedPageDoesNotRevertChanges(): void
+    {
+        $event = $this->createEvent('2031-05-01', 'Presunutá');
+        $key = 'e' . $event->getId();
+        $page = $this->open();
+        $this->submit([$key => $this->row('2031-05-08', 'Presunutá')]);
+
+        $this->send($page, [$key => $this->row('2031-05-01', 'Presunutá'), 'n1' => $this->row('2031-12-01', 'Nová')]);
+        $this->assertRefusedAsOutdated();
+        $this->assertSame('2031-05-08', $this->reload($event)->getStartDate()->format('Y-m-d'));
+    }
+
+    /** The article got its event after the page was opened, which the unique column would refuse with an error 500 */
+    public function testOutdatedPageDoesNotTakeUsedBlog(): void
+    {
+        $blog = (string) $this->createBlog('Plan test článok')->getId();
+        $event = $this->createEvent('2031-03-01', 'Akcia A');
+        $page = $this->open();
+        $this->submit(['n1' => $this->row('2031-03-02', 'Akcia B', ['blog' => $blog])]);
+
+        $this->send($page, ['e' . $event->getId() => $this->row('2031-03-01', 'Akcia A', ['blog' => $blog])]);
+        $this->assertRefusedAsOutdated();
+        $this->assertNull($this->reload($event)->getBlog());
+    }
+
     /** PHP drops the fields over max_input_vars; the token is the last one, so such a request is refused */
     public function testTokenComesAfterTheRows(): void
     {
@@ -208,13 +256,35 @@ class EventPlanEditTest extends WebTestCase
     /** @param array<string, array<string, mixed>> $rows */
     private function submit(array $rows, string $button = 'save'): void
     {
+        $this->send($this->open(), $rows, $button);
+    }
+
+    /** @return array<string, ?string> The hidden fields of a freshly opened form */
+    private function open(): array
+    {
         $crawler = $this->client->request('GET', self::URL);
         $this->assertResponseIsSuccessful();
-        $this->client->request('POST', self::URL, ['event_plan' => [
-            'rows' => $rows,
-            $button => '',
+
+        return [
+            'version' => $crawler->filter('#event_plan_version')->attr('value'),
             '_token' => $crawler->filter('#event_plan__token')->attr('value'),
-        ]]);
+        ];
+    }
+
+    /**
+     * @param array<string, ?string> $page
+     * @param array<string, array<string, mixed>> $rows
+     */
+    private function send(array $page, array $rows, string $button = 'save'): void
+    {
+        $this->client->request('POST', self::URL, ['event_plan' => ['rows' => $rows, $button => '', ...$page]]);
+    }
+
+    private function assertRefusedAsOutdated(): void
+    {
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorTextContains('form[name=event_plan]', 'Plán sa medzitým zmenil');
+        $this->assertSelectorTextNotContains('form[name=event_plan]', 'označené riadky.');
     }
 
     private function createEvent(string $startDate, string $title): Event

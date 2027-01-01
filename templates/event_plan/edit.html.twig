@@ -31,10 +31,11 @@
 
     {# the rows come before the CSRF token, so a request that PHP's max_input_vars cut short has no token and isn't saved #}
     {{ form_start(form) }}
-    {% if form.vars.submitted and not form.vars.valid %}
+    {% if form.vars.submitted and not form.vars.valid and form.vars.errors is empty %}
         <div class="alert alert-danger">{{ 'templates.eventPlan.form.errors'|trans }}</div>
     {% endif %}
     {{ form_errors(form) }}
+    {% if form.vars.errors|length %}<p><a href="{{ path('plan_edit', {year: plan.year}) }}" target="_blank">{{ 'templates.eventPlan.form.reopen'|trans }}</a></p>{% endif %}
     {{ form_errors(form.rows) }}
     <div class="table-responsive">
         <table class="table table-sm event-plan-edit" id="event-plan-edit">

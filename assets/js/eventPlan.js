@@ -19,3 +19,19 @@ if (rows && template && button) {
         addRow();
     }
 }
+
+// A double click must not send the form twice; the server would refuse the second request as outdated
+let sent = false;
+rows?.closest('form').addEventListener('submit', (event) => {
+    if (sent) {
+        event.preventDefault();
+    }
+    sent = true;
+});
+
+// Back after saving: the page the browser kept is outdated, so load the current plan
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted && sent) {
+        window.location.reload();
+    }
+});

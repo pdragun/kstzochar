@@ -275,6 +275,7 @@ templates:
       draft: Tento plán ešte nie je zverejnený, návštevníci ho nevidia. „Uložiť“ ho nechá skrytý, takže sa k nemu môžeš vrátiť.
       public: Tento plán je zverejnený, zmeny sa po uložení hneď ukážu návštevníkom.
       errors: Plán nie je uložený. Oprav, prosím, označené riadky.
+      reopen: Otvoriť aktuálny plán v novej karte
       addRow: + Pridať riadok
       hidden: skryté
       hasInvitation: má pozvánku
