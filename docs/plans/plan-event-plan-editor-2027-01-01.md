@@ -2,7 +2,7 @@
 
 Goal: admins create and edit the plan of a whole year on the site. Until now `/plan/{year}` only displayed it, and events were added with SQL.
 
-**Status: step 1 done** (PR #174), step 2 in progress (branch `feat/plan-from-text`).
+**Status: step 1 done** (PR #174), step 2 in progress (PR #175).
 
 ## Step 1: a table for the whole year
 
@@ -20,7 +20,7 @@ Decisions:
 
 ## Step 2: fill the table from pasted text
 
-In progress: built with tests, not merged yet.
+In progress in PR #175: built with tests, not merged yet.
 
 A text box below the table takes one event per line and "Vyplniť tabuľku" turns the lines into rows to check before saving. It reads what the club writes: CSV (`3.-7.2.,Oravice,"P,L"`), cells copied from a spreadsheet, and plain text (`4. 2. – 8. 2. Oravice P, L`).
 
