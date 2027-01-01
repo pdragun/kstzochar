@@ -29,9 +29,7 @@ rows?.closest('form').addEventListener('submit', (event) => {
     sent = true;
 });
 
-// Back after saving: the page the browser kept is outdated, so load the current plan
-window.addEventListener('pageshow', (event) => {
-    if (event.persisted && sent) {
-        window.location.reload();
-    }
+// Back can show this page again with its typed rows, such as after an expired session, and it must be possible to send it
+window.addEventListener('pageshow', () => {
+    sent = false;
 });
