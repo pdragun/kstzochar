@@ -48,6 +48,8 @@ class EventPlanType extends AbstractType
                 'help' => 'form.eventPlanType.textHelp',
                 'mapped' => false,
                 'required' => false,
+                // a tab at the end is the last row's empty cell
+                'trim' => false,
                 'attr' => ['rows' => 8],
             ])
             ->add('fill', SubmitType::class, ['label' => 'form.eventPlanType.fill'])

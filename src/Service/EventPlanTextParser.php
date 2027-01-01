@@ -11,16 +11,14 @@ use App\Repository\SportTypeRepository;
 use DateTimeImmutable;
 
 /**
- * Fills a year's plan from text, one event per line: date, title, transport types. The line is CSV, cells copied from a
- * spreadsheet (tabs) or plain text, such as "3.-7.2.,Oravice,"P,L"" or "4. 2. – 8. 2. Oravice P, L". A line that could
- * mean something else isn't guessed: it stays in the text, which the form shows again.
+ * Fills a year's plan from table rows, one event per line with the date, title and transport types in cells of their
+ * own: CSV, such as "3.-7.2.,Oravice,"P,L"", or cells copied from a spreadsheet (tabs). Any other line stays in the text,
+ * which the form shows again. Plain text ("3.-7.2. Oravice P, L") is such a line on purpose: nothing in it marks where
+ * the title ends, so reading it means guessing.
  */
 final readonly class EventPlanTextParser
 {
-    /** Between transport types */
-    private const string SEPARATOR = '[\s,;\/+]';
-
-    /** A longer event is rather a misread line, such as "1. 3.-7.5." with the line's number in front */
+    /** A longer event is rather a misread date, such as "1. 3.-7.5." with the line's number in front */
     private const int MAX_DAYS = 31;
 
     public function __construct(private SportTypeRepository $sportTypeRepository)
@@ -67,76 +65,52 @@ final readonly class EventPlanTextParser
     /** @param array<string, SportType> $sportTypes By shortcut */
     private function parse(string $line, int $year, array $sportTypes): ?EventPlanRow
     {
-        $datePattern = self::datePattern($year);
-        $shortcut = '(?:' . implode('|', array_map(static fn (int|string $key): string => preg_quote((string) $key, '/'), array_keys($sportTypes))) . ')';
-
         foreach (["\t", ';', ','] as $separator) {
-            $cells = array_map(static fn (?string $cell): string => trim((string) $cell), str_getcsv($line, $separator, '"', ''));
-            if (count($cells) < 2 || preg_match('/^' . $datePattern . '$/u', $cells[0]) !== 1) {
+            $cells = self::cells($line, $separator);
+            $row = new EventPlanRow($year);
+            if (count($cells) < 3 || !$this->setDates($row, $cells[0], $year)) {
                 continue;
             }
-            // "3.-7.2., Oravice P, L" is plain text with a comma after the date
-            if ($separator !== "\t" && (count($cells) === 2 || preg_match('/\s' . $shortcut . '$/u', $cells[1]) === 1)) {
-                return $this->plainText($cells[0], implode(', ', array_slice($cells, 1)), $year, $sportTypes, $shortcut);
-            }
+            $row->title = (string) preg_replace('/\s+/u', ' ', $cells[1]);
 
-            return $this->row($cells[0], $cells[1], implode(',', array_slice($cells, 2)), $year, $sportTypes);
+            return preg_match('/[\p{L}\p{N}]/u', $row->title) === 1
+                && $this->setSportTypes($row, implode(',', array_slice($cells, 2)), $sportTypes) ? $row : null;
         }
 
-        if (preg_match('/^\s*(?<date>' . $datePattern . ')(?<gap>[\s\-–—:,;]*)(?<text>.+)$/u', $line, $match) !== 1) {
-            return null;
-        }
-        // "3.2. - 7. Oravice" is a range in a form that isn't known
-        if (preg_match('/[\-–—]/u', $match['gap']) === 1 && ctype_digit($match['text'][0])) {
-            return null;
+        return null;
+    }
+
+    /**
+     * The line's cells, none if it isn't a table row. A program writes no space after a comma or semicolon between
+     * cells, so "3.-7.2., Oravice P, L" is a sentence.
+     * @return list<string>
+     */
+    private static function cells(string $line, string $separator): array
+    {
+        $unquoted = $separator === "\t" ? '[^"\t][^\t]*' : '[^"\s' . $separator . '][^' . $separator . ']*';
+        $cell = '(?:"(?:[^"]|"")*+"|' . $unquoted . '|)';
+        if (preg_match('/^' . $cell . '(?:' . $separator . $cell . ')+$/u', $line) !== 1) {
+            return [];
         }
 
-        return $this->plainText($match['date'], $match['text'], $year, $sportTypes, $shortcut);
+        return array_map(static fn (?string $value): string => trim((string) $value), str_getcsv($line, $separator, '"', ''));
     }
 
     /** @param array<string, SportType> $sportTypes */
-    private function plainText(string $date, string $text, int $year, array $sportTypes, string $shortcut): ?EventPlanRow
+    private function setSportTypes(EventPlanRow $row, string $types, array $sportTypes): bool
     {
-        $title = rtrim($text, " \t,;");
-        $types = [];
-        // only the exact shortcuts count, so that a title's last word isn't taken for one
-        while (preg_match('/^(?<title>.*?)(?:^|' . self::SEPARATOR . '+)(?<type>' . $shortcut . ')$/u', $title, $match) === 1) {
-            $types[] = $match['type'];
-            $title = $match['title'];
-        }
-        // in lower case only a list: one "a" or "s" is a word
-        if ($types === [] && preg_match('/^(?<title>.+?)\s+(?<types>' . $shortcut . '(?:\s*[,;\/+]\s*' . $shortcut . ')+)$/iu', $title, $match) === 1) {
-            return $this->row($date, $match['title'], $match['types'], $year, $sportTypes);
-        }
-        // "Oravice P, XYZ": a list with a type that isn't known
-        if (preg_match('/(?:^|' . self::SEPARATOR . ')' . $shortcut . self::SEPARATOR . '+\p{Lu}{1,4}$/u', $title) === 1) {
-            return null;
-        }
-
-        return $this->row($date, $title, implode(',', $types), $year, $sportTypes);
-    }
-
-    /** @param array<string, SportType> $sportTypes */
-    private function row(string $date, string $title, string $types, int $year, array $sportTypes): ?EventPlanRow
-    {
-        $row = new EventPlanRow($year);
-        $row->title = (string) preg_replace(['/^[\s\-–—:,;]+|[\s\-–—:,;]+$/u', '/\s+/u'], ['', ' '], $title);
-        if ($row->title === '' || !$this->setDates($row, $date, $year)) {
-            return null;
-        }
-
         $byLowerCase = array_change_key_case($sportTypes);
-        foreach (preg_split('/' . self::SEPARATOR . '+/u', $types, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $type) {
+        foreach (preg_split('/[\s,;\/+]+/u', $types, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $type) {
             $sportType = $byLowerCase[strtolower($type)] ?? null;
             if ($sportType === null) {
-                return null;
+                return false;
             }
             if (!$row->sportTypes->contains($sportType)) {
                 $row->sportTypes->add($sportType);
             }
         }
 
-        return $row;
+        return true;
     }
 
     private function setDates(EventPlanRow $row, string $date, int $year): bool
@@ -166,17 +140,14 @@ final readonly class EventPlanTextParser
             && $row->startDate->diff($row->endDate)->days <= self::MAX_DAYS;
     }
 
-    /**
-     * "3.-7.2.", "27.8.-5.9.", "4. 2. – 8. 2." or "6.1.", also without the last dot. Only the plan's year and those next
-     * to it are years, so "4.12. 1000 schodov" keeps its number; "6.1.27" and "1. 6.1." are no dates.
-     */
+    /** "3.-7.2.", "27.8.-5.9.", "4. 2. – 8. 2." or "6.1.", also without the last dot; the year is the plan's or next to it */
     private static function datePattern(int $year): string
     {
-        $years = sprintf('(?:%d|%d|%d)(?!\d)', $year - 1, $year, $year + 1);
+        $years = sprintf('(?:%d|%d|%d)', $year - 1, $year, $year + 1);
 
-        return '(?:(?<d1>\d{1,2}+)(?:\.\s*(?<m1>\d{1,2}+))?\.?+(?:\s*(?<y1>' . $years . '))?\s*[-–—]\s*'
-            . '(?<d2>\d{1,2}+)\.\s*(?<m2>\d{1,2}+)\.?+(?:\s*(?<y2>' . $years . '))?'
-            . '|(?<d>\d{1,2}+)\.\s*(?<m>\d{1,2}+)\.?+(?:\s*(?<y>' . $years . '))?)(?![\d.])';
+        return '(?:(?<d1>\d{1,2})(?:\.\s*(?<m1>\d{1,2}))?\.?(?:\s*(?<y1>' . $years . '))?\s*[-–—]\s*'
+            . '(?<d2>\d{1,2})\.\s*(?<m2>\d{1,2})\.?(?:\s*(?<y2>' . $years . '))?'
+            . '|(?<d>\d{1,2})\.\s*(?<m>\d{1,2})\.?(?:\s*(?<y>' . $years . '))?)';
     }
 
     private static function date(int|string $year, ?string $month, ?string $day): ?DateTimeImmutable

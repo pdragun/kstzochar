@@ -22,12 +22,13 @@ Decisions:
 
 In progress in PR #175: built with tests, not merged yet.
 
-A text box below the table takes one event per line and "Vyplniť tabuľku" turns the lines into rows to check before saving. It reads what the club writes: CSV (`3.-7.2.,Oravice,"P,L"`), cells copied from a spreadsheet, and plain text (`4. 2. – 8. 2. Oravice P, L`).
+A text box below the table takes one event per line and "Vyplniť tabuľku" turns the lines into rows to check before saving. It reads what the club writes: CSV (`3.-7.2.,Oravice,"P,L"`) and cells copied from a spreadsheet.
 
 Decisions:
 
 - Parsed on the server, so it has tests and works without JavaScript. Nothing is saved by it.
-- A line without a readable date or title, or with an unknown transport type in its list, stays in the box, so nothing is lost unseen. In plain text a single unknown word at the end (`Festival v BNB`) is part of the title.
+- A line without a readable date or title, or with an unknown transport type, stays in the box, so nothing is lost unseen.
+- Only rows with the date, title and transport types in cells of their own are read (decided after two review rounds). Plain text (`4. 2. – 8. 2. Oravice P, L`) was dropped and stays in the box: nothing marks where its title ends, so each fix of a misread line uncovered another.
 - An event the table already has on that day with the same title isn't added again; when its end or transport types differ, its line stays in the box.
 - Text still in the box when the plan is saved is shown again with a warning.
 - The multi-day article isn't guessed; the admin picks it.

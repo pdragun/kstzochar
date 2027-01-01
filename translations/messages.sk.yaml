@@ -202,7 +202,7 @@ form:
     save: Uložiť
     publish: Uložiť a zverejniť
     text: 'Vložiť plán ako text:'
-    textHelp: 'Každé podujatie na vlastnom riadku: dátum, názov, typ presunu. Môžeš sem skopírovať riadky z tabuľky, obsah CSV súboru alebo text, napr. „3.-7.2. Oravice P, L“. Podujatia sa doplnia do tabuľky, uložia sa až tlačidlom „Uložiť“.'
+    textHelp: 'Vlož riadky skopírované z tabuľky (Excel, Google Sheets) alebo obsah CSV súboru. Každé podujatie je jeden riadok s tromi stĺpcami: dátum, názov a typ presunu (môže byť prázdny), napr. „3.-7.2.,Oravice,"P,L"“. Obyčajný text bez stĺpcov ostane v poli. Podujatia sa doplnia do tabuľky, uložia sa až tlačidlom „Uložiť“.'
     fill: Vyplniť tabuľku
   eventRouteType:
     title: 'Trasa:'
@@ -287,7 +287,7 @@ templates:
     flash:
       saved: Plán na rok %year% bol uložený!
       filled: 'Počet podujatí doplnených do tabuľky: %count%. Ešte nie sú uložené, skontroluj ich a ulož.'
-      unread: Niektoré riadky sa nedali jednoznačne prečítať ako podujatie (chýba dátum alebo názov, alebo majú neznámy typ presunu). Ostali v poli pod tabuľkou.
+      unread: Niektoré riadky nie sú riadky tabuľky s dátumom, názvom a známym typom presunu v samostatných stĺpcoch. Ostali v poli pod tabuľkou.
       different: Niektoré podujatia už v tabuľke sú, ale s iným koncom alebo typom presunu. Ich riadky ostali v poli pod tabuľkou, v tabuľke ich uprav ručne.
       textLeft: V poli pod tabuľkou ostal text, ktorý v pláne nie je. Ak v ňom sú podujatia, klikni na „Vyplniť tabuľku“ a ulož znova.
       draftSaved: Plán na rok %year% bol uložený, ale ešte nie je zverejnený.

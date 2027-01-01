@@ -128,8 +128,8 @@ class EventPlanController extends AbstractController
             ));
 
             // text left in the box isn't in the plan, so show it again instead of dropping it
-            $text = trim((string) $form->get('text')->getData());
-            if ($text !== '') {
+            $text = (string) $form->get('text')->getData();
+            if (trim($text) !== '') {
                 $request->getSession()->set(self::TEXT_LEFT, $text);
                 $this->addFlash('warning', $translator->trans('templates.eventPlan.flash.textLeft'));
 
@@ -153,9 +153,13 @@ class EventPlanController extends AbstractController
      */
     private static function canRebuild(FormInterface $form): bool
     {
+        // the outdated page's error comes from a hidden field, so its origin isn't the form
+        if (count($form->getErrors()) > 0) {
+            return false;
+        }
         foreach ($form->getErrors(true) as $error) {
             $origin = $error->getOrigin();
-            if ($origin === null || $origin->isRoot() || !$origin->isSynchronized()) {
+            if ($origin === null || !$origin->isSynchronized()) {
                 return false;
             }
         }
