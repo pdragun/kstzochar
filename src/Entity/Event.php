@@ -35,13 +35,13 @@ class Event
     #[Assert\Type('DateTimeImmutable')]
     private ?DateTimeImmutable $endDate = null;
 
-    #[ORM\OneToOne(inversedBy: 'event', targetEntity: EventInvitation::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'event', targetEntity: EventInvitation::class, cascade: ['persist'])]
     private ?EventInvitation $eventInvitation = null;
 
-    #[ORM\OneToOne(inversedBy: 'event', targetEntity: EventChronicle::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'event', targetEntity: EventChronicle::class, cascade: ['persist'])]
     private ?EventChronicle $eventChronicle = null;
 
-    #[ORM\OneToOne(inversedBy: 'event', targetEntity: Blog::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'event', targetEntity: Blog::class, cascade: ['persist'])]
     private ?Blog $blog = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'eventsCreatedBy')]

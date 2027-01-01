@@ -36,6 +36,34 @@ class EventRepository extends ServiceEntityRepository
             ->getArrayResult();
     }
 
+    /** @return list<Event> Every event of the year, hidden ones too, in the order of the plan */
+    public function findAllByYear(int $year): array
+    {
+        return $this->createQueryBuilder('e')
+            ->select('e', 'st', 'b')
+            ->leftJoin('e.sportType', 'st')
+            ->leftJoin('e.blog', 'b')
+            ->andWhere('SUBSTRING(e.startDate, 1, 4) = :year')
+            ->setParameter('year', $year)
+            ->orderBy('e.startDate', SortDirection::Ascending)
+            ->addOrderBy('e.id', SortDirection::Ascending)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return list<int> Years whose plan has events but no published one, newest first */
+    public function findDraftYears(): array
+    {
+        $rows = $this->getEntityManager()
+            ->createQuery('SELECT DISTINCT SUBSTRING(e.startDate, 1, 4) AS y FROM App\Entity\Event AS e ORDER BY y DESC')
+            ->getArrayResult();
+
+        return array_values(array_diff(
+            array_map(static fn (array $row): int => (int) $row['y'], $rows),
+            array_map(intval(...), $this->findUniqueYears()),
+        ));
+    }
+
     /**
      * Get list of event from one year ordered according to months
      * @return array<int, list<array<string, mixed>>> Events grouped by month (1-12), or an empty array

@@ -116,6 +116,28 @@ footer .btn-link {
   background-color: white;
 }
 
+// The plan editor: one row per event
+.event-plan-edit td {
+  min-width: 8.5rem;
+}
+
+.event-plan-edit .event-plan-title {
+  min-width: 16rem;
+}
+
+// the gap after a label is wider than the one before it, so it's clear which checkbox it belongs to
+.event-plan-edit .form-check-inline {
+  margin-right: 1rem;
+}
+
+.event-plan-edit .form-check-inline .form-check-label {
+  margin-left: -0.25rem;
+}
+
+.event-plan-edit tr:has(.event-plan-remove input:checked) td:not(.event-plan-remove) {
+  opacity: 0.35;
+}
+
 .cookie-consent {
   position: fixed;
   right: 0;

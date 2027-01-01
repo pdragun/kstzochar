@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% set heading = 'templates.eventPlan.form.title'|trans({'%year%': plan.year}) %}
+{% block title %}{{ heading }} - {% endblock %}
+
+{% macro row(row, event) %}
+    <tr>
+        <td>{{ form_widget(row.startDate, {attr: {'aria-label': 'form.eventPlanType.startDate'|trans, class: 'form-control-sm'}}) }}{{ form_errors(row.startDate) }}</td>
+        <td>{{ form_widget(row.endDate, {attr: {'aria-label': 'form.eventPlanType.endDate'|trans, class: 'form-control-sm'}}) }}{{ form_errors(row.endDate) }}</td>
+        <td class="event-plan-title">
+            {{ form_widget(row.title, {attr: {'aria-label': 'form.eventPlanType.title'|trans, class: 'form-control-sm'}}) }}{{ form_errors(row.title) }}
+            {% if event %}
+                {% if not event.publish %}<span class="badge text-bg-secondary">{{ 'templates.eventPlan.form.hidden'|trans }}</span>{% endif %}
+                {% if event.eventInvitation %}<span class="badge text-bg-light">{{ 'templates.eventPlan.form.hasInvitation'|trans }}</span>{% endif %}
+                {% if event.eventChronicle %}<span class="badge text-bg-light">{{ 'templates.eventPlan.form.hasChronicle'|trans }}</span>{% endif %}
+            {% endif %}
+            {{ form_errors(row) }}
+        </td>
+        <td>{{ form_widget(row.sportTypes, {label_attr: {class: 'checkbox-inline'}, attr: {role: 'group', 'aria-label': 'form.eventPlanType.sportTypes'|trans}}) }}{{ form_errors(row.sportTypes) }}</td>
+        <td>{{ form_widget(row.blog, {attr: {'aria-label': 'form.eventPlanType.blog'|trans, class: 'form-select-sm'}}) }}{{ form_errors(row.blog) }}</td>
+        <td class="event-plan-remove">{{ form_widget(row.remove) }}</td>
+    </tr>
+{% endmacro %}
+
+{% block body %}
+    <h1>{{ heading }}</h1>
+    <p>{{ 'templates.eventPlan.form.intro'|trans }}</p>
+    <p>{{ 'templates.eventPlan.form.blogHelp'|trans }}</p>
+    <p><b>{{ (plan.published ? 'templates.eventPlan.form.public' : 'templates.eventPlan.form.draft')|trans }}</b></p>
+
+    {# the rows come before the CSRF token, so a request that PHP's max_input_vars cut short has no token and isn't saved #}
+    {{ form_start(form) }}
+    {% if form.vars.submitted and not form.vars.valid and form.vars.errors is empty %}
+        <div class="alert alert-danger">{{ 'templates.eventPlan.form.errors'|trans }}</div>
+    {% endif %}
+    {{ form_errors(form) }}
+    {% if form.vars.errors|length %}<p><a href="{{ path('plan_edit', {year: plan.year}) }}" target="_blank">{{ 'templates.eventPlan.form.reopen'|trans }}</a></p>{% endif %}
+    {{ form_errors(form.rows) }}
+    <div class="table-responsive">
+        <table class="table table-sm event-plan-edit" id="event-plan-edit">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'form.eventPlanType.startDate'|trans }}</th>
+                    <th scope="col">{{ 'form.eventPlanType.endDate'|trans }}</th>
+                    <th scope="col">{{ 'form.eventPlanType.title'|trans }}</th>
+                    <th scope="col">{{ 'form.eventPlanType.sportTypes'|trans }}</th>
+                    <th scope="col">{{ 'form.eventPlanType.blog'|trans }}</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+            {%- for row in form.rows %}{{ _self.row(row, row.vars.data.event ?? null) }}{% endfor -%}
+            </tbody>
+        </table>
+    </div>
+    <template id="event-plan-row">{{ _self.row(form.rows.vars.prototype, null) }}</template>
+    {% do form.rows.setRendered() %}
+    <p><button type="button" class="btn btn-outline-secondary btn-sm" id="event-plan-add" hidden>{{ 'templates.eventPlan.form.addRow'|trans }}</button></p>
+    <p class="text-muted">{{ 'templates.eventPlan.form.removeHelp'|trans }}</p>
+    {{ form_widget(form.save, {attr: {class: 'btn-primary'}}) }}
+    {% if not plan.published or plan.hasHidden %}
+        {{ form_widget(form.publish, {attr: {class: 'btn-success'}}) }}
+    {% else %}
+        {% do form.publish.setRendered() %}
+    {% endif %}
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('eventPlan') }}
+{% endblock %}

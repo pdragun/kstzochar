@@ -4,6 +4,13 @@
 {% block description %}Plán podujatí KST Žochár Topoľčany na rok {{ yearInUrl }}.{% endblock %}
 
 {% block body %}
+{% if is_granted('ROLE_ADMIN') %}
+<hr>
+<p>
+    <a class="btn btn-primary btn-sm" href="{{ path('plan_edit', {year: yearInUrl}) }}" role="button">{{ 'templates.eventPlan.edit'|trans }}</a>
+</p>
+<hr>
+{% endif %}
 <h1>Plán podujatí na rok {{ yearInUrl }}</h1>
 <p>Zoznam turistických podujatí, ktoré buď priamo organizuje klub KST Žochár Topoľčany alebo sú to podujatia, na ktorých sa plánujeme zúčastniť.</p>
 {% set monthNames = {

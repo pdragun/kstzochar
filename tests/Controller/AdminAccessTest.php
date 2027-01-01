@@ -32,7 +32,7 @@ class AdminAccessTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
-    /** @return iterable<array{string}> Only the GET pages; DeleteCsrfTest and LocationAdminTest cover the POST actions */
+    /** @return iterable<array{string}> Only the GET pages; DeleteCsrfTest, LocationAdminTest and EventPlanEditTest cover the POST actions */
     public static function provideAdminGetUrls(): iterable
     {
         foreach (self::provideAdminUrls() as [$method, $url]) {
@@ -61,6 +61,9 @@ class AdminAccessTest extends WebTestCase
         yield ['GET', '/blog/receptury-na-tury/2011/cergovske-susienky/edit'];
         yield ['GET', '/blog/receptury-na-tury/2011/cergovske-susienky/delete'];
         yield ['POST', '/blog/receptury-na-tury/2011/cergovske-susienky/delete/yes'];
+
+        yield ['GET', '/plan/2010/upravit'];
+        yield ['POST', '/plan/2010/upravit'];
 
         yield ['GET', '/miesta-stretnutia'];
         yield ['GET', '/miesta-stretnutia/%location%/edit'];

@@ -6,3 +6,4 @@
 200 /pozvanky/kalendar.ics
 # Runs the access check only: without a login it redirects to the sign-in page
 302 /pozvanky/2026/pridat-novu/2026-12-31/add
+302 /plan/2026/upravit
