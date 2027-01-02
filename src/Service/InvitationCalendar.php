@@ -80,6 +80,7 @@ class InvitationCalendar
 
         $lines = [
             'BEGIN:VEVENT',
+            // a name, not a link: another domain here would add every event again to the calendars people imported
             'UID:invitation-' . $invitation->getId() . '@kst.zochar.sk',
             'DTSTAMP:' . self::utc($stamp),
             'LAST-MODIFIED:' . self::utc($stamp),

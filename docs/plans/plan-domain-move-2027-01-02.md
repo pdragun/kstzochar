@@ -13,49 +13,27 @@ Goal: the site runs on `https://kstzochar.sk` instead of `https://kst.zochar.sk`
 
 ## Decisions
 
-- The database stays where it is (owner).
-- The contact address on the site stays as it is (owner).
+- The new domain gets a folder of its own, and the code moves there. The database stays where it is, and the contact address on the site doesn't change (owner).
 - The address is `kstzochar.sk`; `www.kstzochar.sk` redirects to it.
-- Every old address redirects to the same path on the new domain, permanently. Google asks for at least a year; we keep it for as long as we have `zochar.sk`.
-- The redirect starts as temporary (302) and becomes permanent (301) once the new site is checked, because browsers remember a permanent one and it can't be taken back.
+- Every old address redirects (301) to the same path on the new domain, for as long as we have `zochar.sk` (owner). Google asks for at least a year.
+- The redirect is a 302 only while it is being checked on the day of the move, because browsers remember a 301 and it can't be taken back.
 - The calendar's event ids keep `@kst.zochar.sk`. They are names, not links: changing them would show every event twice in the calendars people imported.
-- The test site stays as it is; the redirect names only the exact old host.
 
-## Step 1: hosting (owner)
+## Step 1: code (one pull request)
 
-Open. Find out in the hosting's admin how the new domain can serve the site:
+In progress, on the branch with this plan.
 
-- **Same folder (preferred):** the new domain points to the folder of the present site. One copy of the code, and one upload per release.
-- **Folder of its own, if the hosting insists:** the code and `.env.local` are uploaded to the new domain's folder and use the same database. Both copies must be the same release until the redirect is on. The old folder then keeps only an `.htaccess` with the redirect.
+- The 2% tax link has no domain any more.
+- `public/.htaccess` redirects `www`.
+- A comment says why the calendar's event ids stay; `InvitationCalendarTest` already checks them.
+- The steps of the move are in the [deploy checklist](../deploy-checklist.md).
 
-## Step 2: code (one pull request)
+## Step 2: the move (owner)
 
-Open.
-
-- The 2% tax link uses a path without a domain.
-- A test that the calendar's event ids don't follow the request's domain, and a comment that says why.
-- The redirects in `public/.htaccess`, for the old host and for `www`. With a folder of its own, the old host's rule goes into the old folder instead.
-- `README.md` and `AGENTS.md` name the new address, and the deploy checklist gets step 3.
-
-## Step 3: the move (owner, with a checklist)
-
-Open.
-
-1. Back up the code and the database.
-2. Make the new domain serve the site, still without the redirect. Set `DEFAULT_URI=https://kstzochar.sk` in `.env.local` and clear the caches, as the README says.
-3. Check the new domain: home page, plan, an invitation and a chronicle with a route, a GPX download, images, signing in and saving an edit.
-4. Turn on the temporary redirect. Check a deep link, a link with a query string, `/pozvanky/kalendar.ics` and `www`.
-5. After a few days without trouble, make the redirect permanent.
-
-To go back before point 5: remove the redirect, and the old address works as before; the content is the same, as there is one database.
-
-## Step 4: after the permanent redirect (owner)
-
-Open.
-
-- Search Console: verify the new domain, submit its sitemap and use "Change of Address" from the old one.
-- Google Analytics: change the address of the data stream. The measurement ID stays, so the history continues.
-- Update links on other sites and social networks.
-- Watch "Not found" errors in Search Console for a month.
+Open. The [deploy checklist](../deploy-checklist.md) has the steps. The old copy keeps running until the redirect is on, so there is no outage. To go back while the redirect is a 302, put the old `.htaccess` back: both copies use one database, so no content is lost.
 
 Visitors notice two things: the cookie banner asks once more, and admins sign in again, because cookies belong to a domain.
+
+## Step 3: after the move
+
+Open. `README.md`, `AGENTS.md` and `docs/agents/` name the new address (one pull request). The owner's steps (Search Console, Google Analytics, links elsewhere) are in the checklist.
