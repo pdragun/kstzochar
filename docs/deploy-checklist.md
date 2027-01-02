@@ -2,19 +2,9 @@
 
 Manual production steps that merged pull requests still need. How to deploy is in the README, "Production"; this file holds only what a particular change needs on top. When a pull request needs such a step, add it here in the same pull request. Remove the items once they have been done on production.
 
-Last deploy: `v0.1.0` on 2026-12-24, with all migrations up to `Version20261224083500`.
-
-## Before the deploy
-
-- [ ] Check that the hosting's PHP has the `intl` extension (#166), in the console (`php -m | grep intl`) and in the site's PHP settings, as the two can differ. The invitation detail pages need it for the Slovak weekday and answer 500 without it.
-
-## During the deploy
-
-- [ ] Run the migration `Version20261225072338` (#166), which adds the nullable column `event_invitation.departure_note`. The invitation pages fail without it.
+Last deploy: `v0.3.0` on 2027-01-02, with all migrations up to `Version20261225072338`.
 
 ## After the deploy
-
-- [ ] Enter the plan for 2027 on `/plan/2027/upravit` and publish it: the site has none yet.
 
 - [ ] Check that errors are logged to files (#123): `APP_ENV=prod APP_DEBUG=0 php bin/console no-such-command` must write the error to `var/log/prod-<date>.log`. If it doesn't, `var/log/` is missing or PHP can't write to it.
 
