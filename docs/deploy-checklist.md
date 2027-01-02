@@ -17,14 +17,22 @@ The [plan](plans/plan-domain-move-2027-01-02.md) says why. Deploy the release to
   RedirectMatch 302 ^/(?!\.well-known/acme-challenge/)(?:public/)?(.*)$ https://kstzochar.sk/$1
   ```
 
-- [ ] Put it in place from the hosting's shell, in that folder. The main `.htaccess` is replaced in one step and must never be missing: without it, anyone can download `.env.local` with the database password. `<backup>` is a folder outside the site.
+- [ ] Put it in place from the hosting's shell, in that folder. The main `.htaccess` is replaced in one step and must never be missing: without it, anyone can download `.env.local` with the database password. The backup goes to `~/htaccess-backup`, which must be outside the site's folder. Paste the commands as one block: each runs only if the one before it worked.
 
   ```bash
-  cp .htaccess <backup>/main.htaccess && cp public/.htaccess <backup>/public.htaccess
-  mv .htaccess.new .htaccess && rm public/.htaccess
+  mkdir -p ~/htaccess-backup \
+    && cp .htaccess ~/htaccess-backup/main.htaccess \
+    && cp public/.htaccess ~/htaccess-backup/public.htaccess \
+    && mv .htaccess.new .htaccess \
+    && rm public/.htaccess
   ```
 
-  To go back, in this order: `cp <backup>/public.htaccess public/.htaccess`, `cp <backup>/main.htaccess .htaccess`, then clear `content.cache` on the old copy.
+  To go back, in the same folder, then clear `content.cache` on the old copy:
+
+  ```bash
+  cp ~/htaccess-backup/public.htaccess public/.htaccess \
+    && cp ~/htaccess-backup/main.htaccess .htaccess
+  ```
 
 - [ ] Clear `content.cache` on the new copy once more: each copy has its own, so an edit made on the old one in the meantime wouldn't show.
 - [ ] Check that these end on the same page of the new domain: `curl -sIL 'https://kst.zochar.sk/plan/2027?a=1%202'`, `curl -sIL https://kst.zochar.sk/pozvanky/kalendar.ics`, an old invitation's link and a picture under `/build/images/`. No address may have `/public/` in it.
