@@ -233,6 +233,77 @@ class EventPlanEditTest extends WebTestCase
         $this->assertNull($this->reload($event)->getBlog());
     }
 
+    /** The text fills the table and nothing is saved until the rows are */
+    public function testFillFromText(): void
+    {
+        $event = $this->createEvent('2031-02-27', 'Donovaly');
+        $key = 'e' . $event->getId();
+        $text = ",Plán na rok 2031,\n,,\n27.2. ,Donovaly,\"P,L\"\n3.-7.2.,Oravice,\"P,L\"\nA - auto,,";
+        $this->send(['text' => $text] + $this->open(), [
+            $key => $this->row('2031-02-27', 'Donovaly'),
+            'n1' => $this->row('', ''),
+            'n2' => $this->row('2031-09-09', 'Rozpísané'),
+        ], 'fill');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.alert-info', 'doplnených do tabuľky: 1.');
+        $this->assertSelectorTextContains('.alert-warning', 'nie sú riadky tabuľky');
+        $form = $this->client->getCrawler()->filter('form[name=event_plan]')->form();
+        // Donovaly has no transport types in the table, so its line stays for the admin to compare
+        $this->assertSame(",Plán na rok 2031,\n27.2. ,Donovaly,\"P,L\"\nA - auto,,", str_replace("\r", '', (string) $form->get('event_plan[text]')->getValue()));
+        $this->assertSame(
+            ['Donovaly', 'Rozpísané', 'Oravice'],
+            $this->client->getCrawler()->filter('#event-plan-edit input[type=text]')->extract(['value']),
+        );
+        $this->assertCount(1, $this->entityManager()->getRepository(Event::class)->findAllByYear(2031));
+
+        $this->client->submit($this->client->getCrawler()->selectButton('event_plan[save]')->form());
+        // the plan is public, but the text left in the box brings the admin back to it, once
+        $this->assertResponseRedirects(self::URL);
+        $crawler = $this->client->followRedirect();
+        $this->assertSelectorTextContains('.alert-warning', 'ostal text, ktorý v pláne nie je');
+        $this->assertStringContainsString('A - auto,,', $crawler->filter('#event_plan_text')->text());
+        $this->assertSame('', $this->client->request('GET', self::URL)->filter('#event_plan_text')->text());
+        $this->entityManager()->clear();
+        $events = $this->entityManager()->getRepository(Event::class)->findAllByYear(2031);
+        $this->assertSame(['Oravice', 'Donovaly', 'Rozpísané'], array_map(static fn (Event $event): string => $event->getTitle(), $events));
+        $this->assertSame('2031-02-07', $events[0]->getEndDate()?->format('Y-m-d'));
+        $this->assertCount(2, $events[0]->getSportType());
+    }
+
+    public function testFillRefusesOutdatedPage(): void
+    {
+        $page = $this->open();
+        $this->submit(['n1' => $this->row('2031-03-01', 'Akcia')]);
+
+        $this->send(['text' => '3.2.,Oravice,P'] + $page, [], 'fill');
+        $this->assertRefusedAsOutdated();
+        $this->assertSame('3.2.,Oravice,P', $this->client->getCrawler()->filter('#event_plan_text')->text());
+    }
+
+    /** The last copied row ends with a tab when it has no transport types */
+    public function testFillKeepsLastEmptyCell(): void
+    {
+        $this->send(['text' => "3.2.\tOravice\t"] + $this->open(), [], 'fill');
+        $this->assertSelectorTextContains('.alert-info', 'doplnených do tabuľky: 1.');
+        $this->assertSelectorNotExists('.alert-warning');
+    }
+
+    /** An article given to another year's event meanwhile: the new table would silently lose the choice */
+    public function testFillKeepsInvalidChoiceVisible(): void
+    {
+        $blog = $this->createBlog('Plan test článok');
+        $page = $this->open();
+        $other = $this->createEvent('2032-01-01', 'Iný rok');
+        $other->setBlog($this->entityManager()->find(Blog::class, $blog->getId()));
+        $this->entityManager()->flush();
+
+        $this->send(['text' => '3.2.,Oravice,P'] + $page, ['n1' => $this->row('2031-03-01', 'Akcia', ['blog' => (string) $blog->getId()])], 'fill');
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorExists('#event-plan-edit .invalid-feedback');
+        $this->assertSame('3.2.,Oravice,P', $this->client->getCrawler()->filter('#event_plan_text')->text());
+    }
+
     /** PHP drops the fields over max_input_vars; the token is the last one, so such a request is refused */
     public function testTokenComesAfterTheRows(): void
     {

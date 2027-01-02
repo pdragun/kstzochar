@@ -39,6 +39,29 @@ final class EventPlan
         $this->version = $this->currentVersion;
     }
 
+    /** Drop the added rows that were left empty or marked for removal */
+    public function dropEmptyRows(): void
+    {
+        $this->rows = array_filter($this->rows, static fn (EventPlanRow $row): bool => $row->event !== null || !$row->isSkipped());
+    }
+
+    public function addRow(EventPlanRow $row): void
+    {
+        $key = count($this->rows);
+        while (isset($this->rows['t' . $key])) {
+            $key++;
+        }
+        $this->rows['t' . $key] = $row;
+    }
+
+    /** The row with the same title on the same day; one marked for removal is going away, so it doesn't count */
+    public function findSameEvent(EventPlanRow $row): ?EventPlanRow
+    {
+        return array_find($this->rows, static fn (EventPlanRow $other): bool => !$other->remove
+            && $other->title === $row->title
+            && $other->startDate?->format('Y-m-d') === $row->startDate?->format('Y-m-d'));
+    }
+
     /**
      * The form holds the whole year, so saving an outdated page would undo what was saved since: bring back deleted
      * events, add new ones twice (Back, then save again) or restore old dates

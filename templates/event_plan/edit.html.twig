@@ -64,6 +64,10 @@
     {% else %}
         {% do form.publish.setRendered() %}
     {% endif %}
+    <div class="form-group-box mt-4">
+        {{ form_row(form.text) }}
+        {{ form_widget(form.fill, {attr: {class: 'btn-secondary'}}) }}
+    </div>
     {{ form_end(form) }}
 {% endblock %}
 

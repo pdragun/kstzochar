@@ -6,10 +6,13 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\EventPlanType;
+use App\Model\EventPlan;
 use App\Repository\EventRepository;
 use App\Service\EventPlanEditor;
+use App\Service\EventPlanTextParser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\ClickableInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +26,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class EventPlanController extends AbstractController
 {
+    /** Session key of the text left in the editor's box when the plan was saved */
+    private const string TEXT_LEFT = 'event_plan_text';
+
     /**
      * Show list of years
      * @return Response Show list of years
@@ -84,6 +90,7 @@ class EventPlanController extends AbstractController
         int $year,
         Request $request,
         EventPlanEditor $editor,
+        EventPlanTextParser $textParser,
         EventRepository $eventRepository,
         TranslatorInterface $translator,
         #[CurrentUser] User $user,
@@ -92,9 +99,27 @@ class EventPlanController extends AbstractController
         $form = $this->createForm(EventPlanType::class, $plan, ['year' => $year]);
         $form->handleRequest($request);
 
+        // Rows from the pasted text only go into the table, for the admin to check and save
+        if ($form->isSubmitted() && self::isClicked($form, 'fill') && self::canRebuild($form)) {
+            $result = $textParser->fill($plan, (string) $form->get('text')->getData());
+            $this->addFlash(
+                $result['added'] > 0 ? 'info' : 'warning',
+                $translator->trans('templates.eventPlan.flash.filled', ['%count%' => $result['added']]),
+            );
+            foreach (['unread', 'different'] as $reason) {
+                if ($result[$reason]) {
+                    $this->addFlash('warning', $translator->trans('templates.eventPlan.flash.' . $reason));
+                }
+            }
+
+            $form = $this->createForm(EventPlanType::class, $plan, ['year' => $year]);
+            $form->get('text')->setData($result['rest']);
+
+            return $this->render('event_plan/edit.html.twig', ['form' => $form, 'plan' => $plan]);
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
-            $publish = $form->get('publish');
-            $editor->save($plan, $user, $publish instanceof ClickableInterface && $publish->isClicked());
+            $editor->save($plan, $user, self::isClicked($form, 'publish'));
 
             $public = $eventRepository->findByYear($year) !== [];
             $this->addFlash('success', $translator->trans(
@@ -102,9 +127,51 @@ class EventPlanController extends AbstractController
                 ['%year%' => $year],
             ));
 
+            // text left in the box isn't in the plan, so show it again instead of dropping it
+            $text = (string) $form->get('text')->getData();
+            if (trim($text) !== '') {
+                $request->getSession()->set(self::TEXT_LEFT, $text);
+                $this->addFlash('warning', $translator->trans('templates.eventPlan.flash.textLeft'));
+
+                return $this->redirectToRoute('plan_edit', ['year' => $year]);
+            }
+
             return $this->redirectToRoute($public ? 'plan_show_by_Year' : 'plan_edit', ['year' => $year]);
         }
 
+        if (!$form->isSubmitted()) {
+            $form->get('text')->setData($request->getSession()->remove(self::TEXT_LEFT));
+        }
+
         return $this->render('event_plan/edit.html.twig', ['form' => $form, 'plan' => $plan]);
+    }
+
+    /**
+     * Whether a new form can be built from the submitted plan: an error of the form itself (an outdated page, a request
+     * without a token) and a value that the plan couldn't take (an article taken meanwhile) would be lost in it
+     * @param FormInterface<EventPlan> $form
+     */
+    private static function canRebuild(FormInterface $form): bool
+    {
+        // the outdated page's error comes from a hidden field, so its origin isn't the form
+        if (count($form->getErrors()) > 0) {
+            return false;
+        }
+        foreach ($form->getErrors(true) as $error) {
+            $origin = $error->getOrigin();
+            if ($origin === null || !$origin->isSynchronized()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @param FormInterface<EventPlan> $form */
+    private static function isClicked(FormInterface $form, string $button): bool
+    {
+        $field = $form->get($button);
+
+        return $field instanceof ClickableInterface && $field->isClicked();
     }
 }

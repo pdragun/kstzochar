@@ -9,7 +9,7 @@ Plans for larger changes, one file per plan. Each plan has a status line at the 
 | [Structured data for invitations, blogs and chronicles](plan-event-structured-data-2026-10-07.md) | done (PRs #20, #21) | `og:image`; later: `Event` markup on chronicles and the plan |
 | [Fix plan for the 2026-10-11 security review](fix-plan-2026-10-11.md) | done (PRs #30 to #33) | later: full script CSP, deleting orphaned routes |
 | [Calendar export of invitations](plan-ics-export-2026-10-14.md) | done (PR #34) | optional "Google Kalendár" link |
-| [Editing the year's plan](plan-event-plan-editor-2027-01-01.md) | step 1 in progress (PR #174) | step 2: filling the table from pasted text |
+| [Editing the year's plan](plan-event-plan-editor-2027-01-01.md) | step 1 done (PR #174), step 2 in progress (PR #175) | step 2: filling the table from pasted text |
 
 Related documents:
 

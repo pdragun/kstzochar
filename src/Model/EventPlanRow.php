@@ -56,6 +56,14 @@ final class EventPlanRow
         );
     }
 
+    /** Whether the other row of the same event also ends on the same day and has the same transport types */
+    public function hasSameDetails(self $other): bool
+    {
+        return ($this->endDate ?? $this->startDate)?->format('Y-m-d') === ($other->endDate ?? $other->startDate)?->format('Y-m-d')
+            && $this->sportTypes->count() === $other->sportTypes->count()
+            && $this->sportTypes->forAll(static fn (int $key, SportType $sportType): bool => $other->sportTypes->contains($sportType));
+    }
+
     #[Assert\Callback]
     public function validate(ExecutionContextInterface $context): void
     {
