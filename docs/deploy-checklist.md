@@ -9,15 +9,22 @@ Last deploy: `v0.3.0` on 2027-01-02, with all migrations up to `Version202612250
 The [plan](plans/plan-domain-move-2027-01-02.md) says why. Deploy the release to the new folder; both copies use the same database.
 
 - [ ] Back up the database and the old folder, with its `.env.local`.
-- [ ] Upload the release to the new domain's folder, set up like the old one, with PHP 8.5 and `intl`. Copy `.env.local` and set `DEFAULT_URI=https://kstzochar.sk` in it. There is no migration. Clear the caches (README, Production).
+- [ ] Upload the release to the new domain's folder, set up like the old one, with PHP 8.5 and `intl`. Upload the main folder's `.htaccess` first, as it keeps the other files from being downloaded, and everything but `.env.local` after it. Only when `https://kstzochar.sk/composer.json` answers 404 although the file is there, copy `.env.local` and set `DEFAULT_URI=https://kstzochar.sk` in it. There is no migration. Clear the caches (README, Production).
 - [ ] Check `https://kstzochar.sk`: the home page, the plan, an invitation, a chronicle with a route and its GPX download, signing in and saving an edit. `https://www.kstzochar.sk/plan` must end on the address without `www`.
-- [ ] In the old copy, move both `.htaccess` files out of the way: the one in the main folder, which the hosting serves, and `public/.htaccess`. Keep them outside the site's folder, so that they can be put back. Then make a new `.htaccess` in the main folder with this one line, with `302` at first. It leaves out the path that renews certificates: the old domain needs a valid one as long as it redirects.
+- [ ] In the old copy's main folder, which the hosting serves, make the file `.htaccess.new` with this one line, with `302` at first. It leaves out the path that renews certificates: the old domain needs a valid one as long as it redirects.
 
   ```apache
   RedirectMatch 302 ^/(?!\.well-known/acme-challenge/)(?:public/)?(.*)$ https://kstzochar.sk/$1
   ```
 
-  To go back, put both files back and clear `content.cache` on the old copy.
+- [ ] Put it in place from the hosting's shell, in that folder. The main `.htaccess` is replaced in one step and must never be missing: without it, anyone can download `.env.local` with the database password. `<backup>` is a folder outside the site.
+
+  ```bash
+  cp .htaccess <backup>/main.htaccess && cp public/.htaccess <backup>/public.htaccess
+  mv .htaccess.new .htaccess && rm public/.htaccess
+  ```
+
+  To go back, in this order: `cp <backup>/public.htaccess public/.htaccess`, `cp <backup>/main.htaccess .htaccess`, then clear `content.cache` on the old copy.
 
 - [ ] Clear `content.cache` on the new copy once more: each copy has its own, so an edit made on the old one in the meantime wouldn't show.
 - [ ] Check that these end on the same page of the new domain: `curl -sIL 'https://kst.zochar.sk/plan/2027?a=1%202'`, `curl -sIL https://kst.zochar.sk/pozvanky/kalendar.ics`, an old invitation's link and a picture under `/build/images/`. No address may have `/public/` in it.
