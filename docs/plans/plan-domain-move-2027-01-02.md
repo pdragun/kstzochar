@@ -24,13 +24,13 @@ Goal: the site runs on `https://kstzochar.sk` instead of `https://kst.zochar.sk`
 In progress, on the branch with this plan.
 
 - The 2% tax link has no domain any more.
-- `public/.htaccess` redirects `www`.
+- The `.htaccess` in the main folder redirects `www`. The hosting serves that folder, not `public/`, so a redirect in `public/.htaccess` would send visitors to `/public/…`.
 - A comment says why the calendar's event ids stay; `InvitationCalendarTest` already checks them.
 - The steps of the move are in the [deploy checklist](../deploy-checklist.md).
 
 ## Step 2: the move (owner)
 
-Open. The [deploy checklist](../deploy-checklist.md) has the steps. The old copy keeps running until the redirect is on, so there is no outage. To go back while the redirect is a 302, put the old `.htaccess` back: both copies use one database, so no content is lost.
+Open. The [deploy checklist](../deploy-checklist.md) has the steps. The old copy keeps running until the redirect is on, so there is no outage. To go back while the redirect is a 302, put the old `.htaccess` files back and clear the old copy's `content.cache`, which doesn't know about edits made on the new one. Both copies use one database, so no content is lost.
 
 Visitors notice two things: the cookie banner asks once more, and admins sign in again, because cookies belong to a domain.
 

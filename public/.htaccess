@@ -52,10 +52,6 @@ DirectoryIndex index.php
     RewriteCond %{ENV:REDIRECT_STATUS} =""
     RewriteRule ^index\.php(?:/(.*)|$) %{ENV:BASE}/$1 [R=308,L]
 
-    # The site has one address, without www
-    RewriteCond %{HTTP_HOST} ^www\.kstzochar\.sk$ [NC]
-    RewriteRule ^ https://kstzochar.sk%{REQUEST_URI} [R=301,L]
-
     # If the requested filename exists, simply serve it.
     # We only want to let Apache serve files and not directories.
     # Rewrite all other queries to the front controller.
