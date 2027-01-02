@@ -26,6 +26,15 @@ class HomePageControllerTest extends WebTestCase
         $this->assertSelectorTextContains('html p.no-bottom.hp-desc', 'Text a fotky z predchádzajúcich akcií');
     }
 
+    /** Links to the site's own pages follow the domain it runs on */
+    public function testNoLinkNamesTheSitesDomain(): void
+    {
+        $crawler = static::createClient()->request('GET', '/');
+
+        $this->assertCount(1, $crawler->filter('a[href^="/blog/z-klubovej-kuchyne/2026/2-pre-KST-Zochar-2026"]'));
+        $this->assertCount(0, $crawler->filter('a[href*="://kst.zochar.sk"], a[href*="://kstzochar.sk"]'));
+    }
+
     /** The invitation picture points to the file Encore copies to public/build/images */
     public function testInvitationImage(): void
     {
