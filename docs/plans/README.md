@@ -10,6 +10,8 @@ Plans for larger changes, one file per plan. Each plan has a status line at the 
 | [Fix plan for the 2026-10-11 security review](fix-plan-2026-10-11.md) | done (PRs #30 to #33) | later: full script CSP, deleting orphaned routes |
 | [Calendar export of invitations](plan-ics-export-2026-10-14.md) | done (PR #34) | optional "Google Kalendár" link |
 | [Editing the year's plan](plan-event-plan-editor-2027-01-01.md) | done (PRs #174, #175) | nothing |
+| [Moving the site to kstzochar.sk](plan-domain-move-2027-01-02.md) | proposed | everything; first how the new domain can serve the site |
+| [Mass mailing with Brevo](plan-mass-mailing-2027-01-02.md) | proposed | everything; after the move |
 
 Related documents:
 
